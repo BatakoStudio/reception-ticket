@@ -79,7 +79,7 @@ struct ReceiptCaptureView: View {
                                      : target.instruction)
                                     .font(.footnote).foregroundStyle(.secondary)
                                 if target == .barcode && camera.liveBarcodeAvailable {
-                                    Button("読み取れないときは撮影", action: capturePhoto)
+                                    Button("手動で撮影", action: capturePhoto)
                                         .font(.footnote)
                                         .frame(minHeight: 44)
                                         .disabled(!camera.ready || camera.capturing)
@@ -400,6 +400,7 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
     private var previewID = UUID() // main queue only
     private var onBarcode: ((ScannedCode) -> Void)? // main queue only
     private var liveID: UUID? // camera queue only
+    private var focusRevision = 0 // camera queue only
     private var tracker = ReceiptScan.LiveBarcodeTracker() // camera queue only
     private var lastFrameTime: TimeInterval = -.infinity // camera queue only
 
@@ -435,6 +436,7 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
         let live = onBarcode != nil
         queue.async {
             self.liveID = nil
+            self.focusRevision += 1
             self.tracker = ReceiptScan.LiveBarcodeTracker()
             self.lastFrameTime = -.infinity
             let firstStart = !self.configured
@@ -524,8 +526,56 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
         liveBarcodeAvailable = false
         queue.async {
             self.liveID = nil
+            self.focusRevision += 1
             self.tracker = ReceiptScan.LiveBarcodeTracker()
             if self.session.isRunning { self.session.stopRunning() }
+        }
+    }
+
+    func focus(at point: CGPoint, didRequest: @escaping () -> Void) {
+        guard ready, !capturing, wantsRunning else { return }
+        let id = previewID
+        queue.async {
+            guard self.session.isRunning, let device = self.device,
+                  device.isFocusPointOfInterestSupported else { return }
+            let oneShot = device.isFocusModeSupported(.autoFocus)
+            let continuous = device.isFocusModeSupported(.continuousAutoFocus)
+            guard oneShot || continuous else { return }
+
+            do { try device.lockForConfiguration() }
+            catch { return }
+            self.focusRevision += 1
+            let revision = self.focusRevision
+            device.focusPointOfInterest = point
+            device.focusMode = oneShot ? .autoFocus : .continuousAutoFocus
+            device.unlockForConfiguration()
+
+            DispatchQueue.main.async {
+                guard self.wantsRunning, self.previewID == id else { return }
+                didRequest()
+            }
+            if oneShot && continuous {
+                self.resumeContinuousFocus(device, revision: revision, remainingChecks: 12)
+            }
+        }
+    }
+
+    // Stay on the tapped point, and wait for the one-shot focus before resuming continuous focus.
+    private func resumeContinuousFocus(_ device: AVCaptureDevice, revision: Int,
+                                       remainingChecks: Int, sawAdjustment: Bool = false) {
+        queue.asyncAfter(deadline: .now() + .milliseconds(120)) { [weak self] in
+            guard let self, self.focusRevision == revision, self.session.isRunning,
+                  device.isFocusModeSupported(.continuousAutoFocus) else { return }
+            let adjusting = device.isAdjustingFocus
+            if remainingChecks > 1 && (adjusting || !sawAdjustment) {
+                self.resumeContinuousFocus(device, revision: revision, remainingChecks: remainingChecks - 1,
+                                           sawAdjustment: sawAdjustment || adjusting)
+                return
+            }
+            do { try device.lockForConfiguration() }
+            catch { return }
+            defer { device.unlockForConfiguration() }
+            if device.focusMode == .autoFocus { device.focusMode = .continuousAutoFocus }
         }
     }
 
@@ -603,17 +653,54 @@ private struct ReceiptCameraPreview: UIViewRepresentable {
         private var rotation: AVCaptureDevice.RotationCoordinator?
         private var observation: NSKeyValueObservation?
         private weak var camera: ReceiptPhotoCamera?
+        private let focusIndicator = UIView()
 
         func connect(_ camera: ReceiptPhotoCamera) {
             self.camera = camera
             videoLayer.session = camera.session
             videoLayer.videoGravity = .resizeAspect
+            let tap = UITapGestureRecognizer(target: self, action: #selector(refocus(_:)))
+            tap.cancelsTouchesInView = false
+            addGestureRecognizer(tap)
+
+            focusIndicator.bounds = CGRect(x: 0, y: 0, width: 54, height: 54)
+            focusIndicator.layer.cornerRadius = 8
+            focusIndicator.layer.borderWidth = 2
+            focusIndicator.layer.borderColor = UIColor.systemYellow.cgColor
+            focusIndicator.layer.shadowColor = UIColor.black.cgColor
+            focusIndicator.layer.shadowOpacity = 0.6
+            focusIndicator.layer.shadowRadius = 2
+            focusIndicator.layer.shadowOffset = .zero
+            focusIndicator.isUserInteractionEnabled = false
+            focusIndicator.alpha = 0
+            addSubview(focusIndicator)
+
             if let device = camera.device {
                 let rotation = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: videoLayer)
                 self.rotation = rotation
                 observation = rotation.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.initial, .new]) { [weak self] _, _ in
                     DispatchQueue.main.async { self?.updatePreviewAngle() }
                 }
+            }
+        }
+
+        @objc private func refocus(_ gesture: UITapGestureRecognizer) {
+            guard gesture.state == .ended else { return }
+            let location = gesture.location(in: self)
+            let unitRect = CGRect(x: 0, y: 0, width: 1, height: 1)
+            let visibleVideo = videoLayer.layerRectConverted(fromMetadataOutputRect: unitRect).intersection(bounds)
+            guard !visibleVideo.isEmpty, visibleVideo.contains(location) else { return }
+            let point = videoLayer.captureDevicePointConverted(fromLayerPoint: location)
+            guard (0...1).contains(point.x), (0...1).contains(point.y) else { return }
+            camera?.focus(at: point) { [weak self] in self?.showFocusIndicator(at: location) }
+        }
+
+        private func showFocusIndicator(at location: CGPoint) {
+            focusIndicator.layer.removeAllAnimations()
+            focusIndicator.center = location
+            focusIndicator.alpha = 1
+            UIView.animate(withDuration: 0.25, delay: 0.55, options: [.beginFromCurrentState, .allowUserInteraction]) {
+                self.focusIndicator.alpha = 0
             }
         }
 

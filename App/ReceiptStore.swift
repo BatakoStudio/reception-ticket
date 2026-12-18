@@ -3,7 +3,7 @@ import Foundation
 
 struct Receipt: Codable {
     let id: UUID
-    let number: String
+    private(set) var number: String
     let barcodePNG: Data?
     let barcodeVersion: Int?
 
@@ -12,6 +12,12 @@ struct Receipt: Codable {
         self.number = number
         self.barcodePNG = barcodePNG
         barcodeVersion = barcodePNG == nil ? nil : 2
+    }
+
+    func withNumber(_ number: String) -> Self {
+        var receipt = self
+        receipt.number = number
+        return receipt
     }
 
     // Codes saved by earlier versions must be rescanned from paper, not from our own screen.

@@ -1,4 +1,6 @@
+#if DEBUG
 import PhotosUI
+#endif
 import SwiftUI
 import UIKit
 
@@ -33,9 +35,6 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var phase
     @State private var receipt: Receipt?
     @State private var draft = ReceiptDraft()
-    @State private var photo: PhotosPickerItem?
-    @State private var barcodePhoto: PhotosPickerItem?
-    @State private var selectingBarcodePhoto = false
     @State private var captureRoute: CaptureRoute?
     @State private var postCaptureAction: ScanResult.ReviewAction?
 
@@ -44,8 +43,12 @@ struct HomeView: View {
         var id: Self { self }
     }
     @State private var editor = false
+    @State private var manualNumberEntry = false
+    @State private var editingNumber = false
+    @State private var inlineNumber = ""
     @State private var choosingBarcode = false
     @State private var display = false
+    @State private var paymentRetakeRequested = false
     @State private var deleting = false
     @State private var busy = false
     @State private var alertMessage: String?
@@ -67,9 +70,11 @@ struct HomeView: View {
                 if let receipt, !editor {
                     centeredBody(pageCenterY: pageCenterY) { receiptSummary(receipt) }
                         .safeAreaInset(edge: .bottom, spacing: 0) {
-                            checkoutFooter
-                                .padding(.top, 8)
-                                .padding(.bottom, 18)
+                            if !editingNumber {
+                                deleteReceiptFooter
+                                    .padding(.top, 8)
+                                    .padding(.bottom, 18)
+                            }
                         }
                 } else if editor {
                     centeredBody(pageCenterY: pageCenterY) { editorView }
@@ -80,7 +85,7 @@ struct HomeView: View {
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle(editor ? "受付票を確認" : "受付番号メモ")
+            .navigationTitle(editor ? (manualNumberEntry ? "受付番号を入力" : "受付票を確認") : "受付番号メモ")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if editor {
@@ -88,16 +93,10 @@ struct HomeView: View {
                         Button {
                             numberFocused = false
                             editor = false
+                            manualNumberEntry = false
                         } label: {
                             Label("戻る", systemImage: "chevron.backward")
                                 .labelStyle(.iconOnly)
-                        }
-                    }
-                }
-                if receipt != nil && !editor {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(action: beginEditing) {
-                            Label("受付票を編集", systemImage: "pencil")
                         }
                     }
                 }
@@ -126,12 +125,15 @@ struct HomeView: View {
         .onOpenURL { url in
             guard url.scheme == "receptionticket", url.host == "receipt",
                   let current = (try? ReceiptStore.load()), url.lastPathComponent == current.id.uuidString else { return }
+            cancelNumberEdit()
             receipt = current
             editor = false
+            manualNumberEntry = false
             display = current.paymentBarcode != nil
         }
         .onChange(of: phase) { _, value in
             if value == .background {
+                paymentRetakeRequested = false
                 display = false
                 activityStatus = nil
             }
@@ -143,27 +145,12 @@ struct HomeView: View {
                 if let result { applyScan(result, barcodeOnly: route == .barcode, action: action) }
             }
         }
-        .onChange(of: photo) { _, item in
-            guard let item else { return }
-            Task {
-                defer { photo = nil }
-                await scanPhoto(item, barcodeOnly: false)
-            }
-        }
-        .photosPicker(isPresented: $selectingBarcodePhoto, selection: $barcodePhoto, matching: .images)
-        .onChange(of: barcodePhoto) { _, item in
-            guard let item else { return }
-            Task {
-                defer { barcodePhoto = nil }
-                await scanPhoto(item, barcodeOnly: true)
-            }
-        }
         .sheet(isPresented: $choosingBarcode) {
             barcodeChoices
         }
-        .sheet(isPresented: $display) {
+        .sheet(isPresented: $display, onDismiss: presentPaymentRetake) {
             if let png = receipt?.paymentBarcode {
-                PaymentCodeView(storedCode: png)
+                PaymentCodeView(storedCode: png, retake: dismissPaymentForRetake)
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
                     .presentationCornerRadius(26)
@@ -174,9 +161,9 @@ struct HomeView: View {
         .sheet(isPresented: $showVerification) { BarcodeVerificationView() }
 #endif
         .confirmationDialog("この受付票を削除しますか？", isPresented: $deleting, titleVisibility: .visible) {
-            Button("受付票を削除", role: .destructive) { Task { await removeReceipt() } }
+            Button("削除", role: .destructive) { Task { await removeReceipt() } }
         } message: {
-            Text("支払いが済んでから削除してください。ロック画面の番号も消えます。")
+            Text("ロック画面の受付番号も消えます。")
         }
         .alert("受付票", isPresented: Binding(get: { alertMessage != nil }, set: { if !$0 { alertMessage = nil } })) {
             Button("OK", role: .cancel) { alertMessage = nil }
@@ -262,14 +249,8 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
             }
-            VStack(spacing: 0) {
-                PhotosPicker(selection: $photo, matching: .images) {
-                    welcomeRow("写真から読み取る", icon: "photo")
-                }
-                Divider().padding(.leading, 54)
-                Button { beginEditing(); numberFocused = true } label: {
-                    welcomeRow("受付番号を手入力", icon: "keyboard")
-                }
+            Button(action: beginManualNumberEntry) {
+                welcomeRow("受付番号を手入力", icon: "keyboard")
             }
             .buttonStyle(.plain)
             .background(.background, in: RoundedRectangle(cornerRadius: 18))
@@ -278,7 +259,8 @@ struct HomeView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 4)
-            if busy { ProgressView("受付票を読み取り中") }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .center)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -304,8 +286,10 @@ struct HomeView: View {
 
     private func receiptSummary(_ receipt: Receipt) -> some View {
         VStack(spacing: 14) {
-            numberCard(number: receipt.number)
-            paymentCard(receipt)
+            numberCard(number: receipt.number, editing: editingNumber, savedReceipt: true)
+            if !editingNumber {
+                paymentButton(receipt)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -314,58 +298,50 @@ struct HomeView: View {
         .system(size: numberSize, weight: .bold, design: .rounded)
     }
 
-    private func numberCard(number: String, editing: Bool = false) -> some View {
+    private func numberCard(number: String, editing: Bool = false, savedReceipt: Bool = false) -> some View {
         VStack(spacing: 6) {
-            if editing {
-                Button {
-                    numberFocused = true
-                } label: {
-                    HStack(spacing: 5) {
-                        Text("受付番号を編集")
-                        Image(systemName: "pencil")
-                            .font(.footnote.weight(.semibold))
-                            .accessibilityHidden(true)
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.tint)
-                    .padding(.horizontal, 8)
-                    .contentShape(Rectangle())
+            if savedReceipt {
+                HStack(spacing: 0) {
+                    Text("受付番号")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                 }
-                .buttonStyle(.plain)
-            } else {
+                .frame(minHeight: 44)
+                .overlay(alignment: .trailing) {
+                    if !editing {
+                        Button(action: beginNumberEdit) {
+                            Image(systemName: "pencil")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.tint)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("受付番号を編集")
+                        .offset(x: 44)
+                    }
+                }
+            } else if manualNumberEntry {
                 Text("受付番号")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
+            } else {
+                Button { numberFocused = true } label: {
+                    Label("受付番号を編集", systemImage: "pencil")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .padding(.horizontal, 8)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
+
             Group {
                 if editing {
-                    TextField("受付番号", text: $draft.number, prompt: Text("—"))
-                        .font(receiptNumberFont)
-                        .monospacedDigit()
-                        .multilineTextAlignment(.center)
-                        .keyboardType(.numberPad)
-                        .textFieldStyle(.plain)
-                            .frame(height: numberRowHeight)
-                        .focused($numberFocused)
-                        .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { event in
-                            guard let field = event.object as? UITextField, field.keyboardType == .numberPad,
-                                  let original = field.text, !original.isEmpty, original == draft.number else { return }
-                            // UIKit finishes placing the caret for the initial tap before selecting the number.
-                            DispatchQueue.main.async {
-                                guard field.isFirstResponder, field.text == original else { return }
-                                field.selectedTextRange = field.textRange(from: field.beginningOfDocument,
-                                                                          to: field.endOfDocument)
-                            }
-                        }
-                        .accessibilityLabel("受付番号")
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 14)
-                                .strokeBorder(Color.accentColor.opacity(numberFocused ? 1 : 0.30),
-                                              lineWidth: numberFocused ? 2 : 1)
-                                .allowsHitTesting(false)
-                        }
-                    } else {
+                    numberField(savedReceipt ? $inlineNumber : $draft.number, autofocus: savedReceipt || manualNumberEntry)
+                } else {
                     Text(number)
                         .font(receiptNumberFont)
                         .monospacedDigit()
@@ -378,14 +354,30 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity)
 
-            // Keep a shared status row so entering edit mode doesn't shift the card's height.
-            Label(activityStatus?.message ?? "ロック画面表示：有効",
-                  systemImage: activityStatus == nil || activityStatus == .active ? "lock" : "exclamationmark.circle")
-                .font(.footnote)
-                .foregroundStyle(activityStatus == .unavailable || activityStatus == .disabled ? Color.primary : Color.secondary)
-                .multilineTextAlignment(.center)
-                .opacity(activityStatus == nil || receipt == nil ? 0 : 1)
-                .accessibilityHidden(activityStatus == nil || receipt == nil)
+            if savedReceipt && editing {
+                HStack(spacing: 14) {
+                    Button("キャンセル", action: cancelNumberEdit)
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 8)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    Button("保存", action: saveNumberEdit)
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.capsule)
+                        .frame(minHeight: 44)
+                        .disabled(ReceiptDraft(number: inlineNumber).validNumber == nil)
+                }
+                .font(.subheadline.weight(.semibold))
+            } else {
+                Label(activityStatus?.message ?? "ロック画面表示：有効",
+                      systemImage: activityStatus == nil || activityStatus == .active ? "lock" : "exclamationmark.circle")
+                    .font(.footnote)
+                    .foregroundStyle(activityStatus == .unavailable || activityStatus == .disabled ? Color.primary : Color.secondary)
+                    .multilineTextAlignment(.center)
+                    .opacity(activityStatus == nil || receipt == nil ? 0 : 1)
+                    .accessibilityHidden(activityStatus == nil || receipt == nil)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(20)
@@ -395,43 +387,114 @@ struct HomeView: View {
         }
     }
 
-    private func paymentCard(_ receipt: Receipt) -> some View {
-        let hasCode = receipt.paymentBarcode != nil
-        return Button {
-            if hasCode { display = true }
-            else { beginEditing() }
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "barcode.viewfinder")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.tint)
-                    .frame(width: 44, height: 44)
-                    .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(hasCode ? "会計バーコード" : "バーコードを追加")
-                        .font(.headline)
-                    Text(hasCode ? "会計機にかざすコードを表示" :
-                            receipt.needsBarcodeRescan ? "紙の受付票から読み直す" : "紙の受付票から読み取る")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
+    private func numberField(_ text: Binding<String>, autofocus: Bool) -> some View {
+        TextField("受付番号", text: text, prompt: Text("—"))
+            .font(receiptNumberFont)
+            .monospacedDigit()
+            .multilineTextAlignment(.center)
+            .keyboardType(.numberPad)
+            .textFieldStyle(.plain)
+            .frame(height: numberRowHeight)
+            .focused($numberFocused)
+            .task {
+                guard autofocus else { return }
+                await Task.yield()
+                if editingNumber || (editor && manualNumberEntry) { numberFocused = true }
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.background, in: RoundedRectangle(cornerRadius: 18))
-            .contentShape(RoundedRectangle(cornerRadius: 18))
-        }
-        .buttonStyle(.plain)
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { event in
+                guard let field = event.object as? UITextField, field.keyboardType == .numberPad,
+                      let original = field.text, !original.isEmpty, original == text.wrappedValue else { return }
+                DispatchQueue.main.async {
+                    guard field.isFirstResponder, field.text == original else { return }
+                    field.selectedTextRange = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument)
+                }
+            }
+            .accessibilityLabel("受付番号")
+            .overlay {
+                RoundedRectangle(cornerRadius: 14)
+                    .strokeBorder(Color.accentColor.opacity(numberFocused ? 1 : 0.30),
+                                  lineWidth: numberFocused ? 2 : 1)
+                    .allowsHitTesting(false)
+            }
     }
 
-    private var checkoutFooter: some View {
-        Button("支払いが済んだら") { deleting = true }
+    private func paymentButton(_ receipt: Receipt) -> some View {
+        let hasCode = receipt.paymentBarcode != nil
+        let status = receipt.needsBarcodeRescan ? "要読み直し" : "未登録"
+        return VStack(spacing: 5) {
+            Button {
+                if hasCode { display = true }
+                else { startPaymentScan() }
+            } label: {
+                Label("会計バーコード", systemImage: "barcode")
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 22)
+                    .frame(minHeight: 48)
+                    .foregroundStyle(.tint)
+                    .background(Color.accentColor.opacity(0.12), in: Capsule())
+                    .contentShape(.interaction, Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(hasCode ? "" : status)
+            .accessibilityHint(hasCode ? "会計機にかざすバーコードを表示します" : "紙の受付票から会計バーコードを読み取ります")
+
+            // Reserve the same space so the button doesn't move after scanning.
+            Text(status)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .opacity(hasCode ? 0 : 1)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func dismissPaymentForRetake() {
+        paymentRetakeRequested = true
+        display = false
+    }
+
+    private func presentPaymentRetake() {
+        guard paymentRetakeRequested else { return }
+        paymentRetakeRequested = false
+        guard phase != .background, receipt != nil else { return }
+        startPaymentScan()
+    }
+
+    private func startPaymentScan() {
+        guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+            alertMessage = "この端末ではカメラを使用できません。"
+            return
+        }
+        captureRoute = .barcode
+    }
+
+    private func beginNumberEdit() {
+        guard let receipt else { return }
+        inlineNumber = receipt.number
+        editingNumber = true
+    }
+
+    private func cancelNumberEdit() {
+        numberFocused = false
+        editingNumber = false
+        inlineNumber = ""
+    }
+
+    private func saveNumberEdit() {
+        guard let receipt, let number = ReceiptDraft(number: inlineNumber).validNumber else { return }
+        guard number != receipt.number else { cancelNumberEdit(); return }
+        do {
+            let updated = receipt.withNumber(number)
+            try ReceiptStore.save(updated)
+            self.receipt = updated
+            cancelNumberEdit()
+        } catch {
+            alertMessage = "受付番号を保存できませんでした。"
+        }
+    }
+
+    private var deleteReceiptFooter: some View {
+        Button("受付票を削除") { deleting = true }
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .frame(minHeight: 44)
@@ -445,13 +508,11 @@ struct HomeView: View {
                 numberCandidates
             }
 
-            editorBarcodeCard
-
             Button {
                 numberFocused = false
                 saveReceipt()
             } label: {
-                Text(receipt != nil ? "変更を保存" : draft.barcode == nil ? "番号だけ登録" : "受付票を登録")
+                Text(manualNumberEntry ? "受付番号を登録" : draft.barcode == nil ? "番号だけ登録" : "受付票を登録")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -488,64 +549,16 @@ struct HomeView: View {
         }
     }
 
-    private var editorBarcodeCard: some View {
-        Menu {
-            if draft.codes.count > 1 {
-                Button("バーコード候補を選ぶ", systemImage: "list.bullet") {
-                    numberFocused = false
-                    choosingBarcode = true
-                }
-            }
-            if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                Button(draft.barcode == nil ? "撮影する" : "撮り直す", systemImage: "camera") {
-                    numberFocused = false
-                    captureRoute = .barcode
-                }
-            }
-            Button("写真から読み取る", systemImage: "photo") {
-                numberFocused = false
-                selectingBarcodePhoto = true
-            }
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "barcode.viewfinder")
-                    .font(.title3.weight(.medium))
-                    .foregroundStyle(Color.accentColor)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("会計バーコード").font(.headline)
-                        .foregroundStyle(.primary)
-                    Text(draft.barcodeStatus)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    if let message = draft.barcodeGuidance {
-                        Text(message)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Spacer(minLength: 4)
-                Image(systemName: "ellipsis")
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(.background, in: RoundedRectangle(cornerRadius: 18))
-            .contentShape(RoundedRectangle(cornerRadius: 18))
-        }
-        .buttonStyle(.plain)
-        .tint(.primary)
-        .accessibilityHint("撮影、写真、読み取り候補などの操作を開きます")
-    }
-
     private var barcodeChoices: some View {
         NavigationStack {
             List(draft.codes) { code in
                 Button {
-                    draft.selectBarcode(code)
                     choosingBarcode = false
+                    if let receipt, !editor {
+                        saveBarcode(code.image, to: receipt)
+                    } else {
+                        draft.selectBarcode(code)
+                    }
                 } label: {
                     HStack {
                         if let image = UIImage(data: code.image) {
@@ -574,37 +587,50 @@ struct HomeView: View {
         }
     }
 
-    private func beginEditing() {
-        draft = ReceiptDraft(number: receipt?.number ?? "", barcode: receipt?.paymentBarcode)
+    private func beginManualNumberEntry() {
+        draft = ReceiptDraft()
+        manualNumberEntry = true
         editor = true
     }
 
-    private func scanPhoto(_ item: PhotosPickerItem, barcodeOnly: Bool) async {
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else { throw ReceiptScan.Failure.invalidImage }
-            await scan(data, barcodeOnly: barcodeOnly)
-        } catch { alertMessage = "写真を開けませんでした。" }
-    }
-
-    private func scan(_ data: Data, barcodeOnly: Bool) async {
-        busy = true
-        defer { busy = false }
-        do {
-            let result = try await Task.detached(priority: .userInitiated) {
-                try ReceiptScan.read(data, includeNumber: !barcodeOnly)
-            }.value
-            applyScan(result, barcodeOnly: barcodeOnly)
-        } catch { self.alertMessage = "受付票を読み取れませんでした。もう一度お試しください。" }
-    }
-
     private func applyScan(_ result: ScanResult, barcodeOnly: Bool, action: ScanResult.ReviewAction? = nil) {
-        if barcodeOnly { draft.applyBarcodeScan(result) }
-        else { draft = ReceiptDraft(); draft.apply(result) }
+        if barcodeOnly, let receipt, !editor {
+            switch result.barcodeCheck {
+            case .ok:
+                if let code = result.codes.first { saveBarcode(code.image, to: receipt) }
+            case .multiple:
+                draft = ReceiptDraft()
+                draft.applyBarcodeScan(result)
+                choosingBarcode = true
+            default:
+                alertMessage = receipt.paymentBarcode == nil
+                    ? "バーコードを読み取れませんでした。"
+                    : "バーコードを読み取れなかったため、元のコードを残しました。"
+            }
+            return
+        }
+        if barcodeOnly {
+            draft.applyBarcodeScan(result)
+        } else {
+            manualNumberEntry = false
+            draft = ReceiptDraft()
+            draft.apply(result)
+        }
 
         if !barcodeOnly, receipt == nil, result.canAutoRegister || action == .numberOnly {
             saveReceipt()
         } else {
             editor = true
+        }
+    }
+
+    private func saveBarcode(_ code: Data, to receipt: Receipt) {
+        do {
+            let updated = Receipt(id: receipt.id, number: receipt.number, barcodePNG: code)
+            try ReceiptStore.save(updated)
+            self.receipt = updated
+        } catch {
+            alertMessage = "会計バーコードを保存できませんでした。"
         }
     }
 
@@ -624,6 +650,7 @@ struct HomeView: View {
             activityStatus = nil
             receipt = value
             editor = false
+            manualNumberEntry = false
             draft.candidates = []
             draft.codes = []
             draft.barcode = nil
@@ -638,6 +665,7 @@ struct HomeView: View {
         defer { busy = false }
         do {
             try ReceiptStore.clear()
+            cancelNumberEdit()
             receipt = nil
             draft = ReceiptDraft()
             activityStatus = nil
@@ -671,6 +699,7 @@ private struct TicketCamera: UIViewControllerRepresentable {
 
 private struct PaymentCodeView: View {
     let storedCode: Data
+    let retake: () -> Void
     @State private var image: UIImage?
     @State private var checking = true
     @State private var brightnessScreen: UIScreen?
@@ -685,7 +714,7 @@ private struct PaymentCodeView: View {
                     ProgressView("バーコードを確認中")
                 } else if let image {
                     let limitWidth = min(geometry.size.width - 12, 720)
-                    let limitHeight = max(1, geometry.size.height - 112)
+                    let limitHeight = max(1, geometry.size.height - 64)
                     let scale = min(max(1, limitWidth) / image.size.width, limitHeight / image.size.height)
                     Image(uiImage: image)
                         .resizable()
@@ -706,6 +735,11 @@ private struct PaymentCodeView: View {
             .padding(.top, 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            retakeControl
+                .padding(.bottom, 4)
+                .frame(maxWidth: .infinity)
+        }
         .background(.white)
         .environment(\.colorScheme, .light)
         .accessibilityAction(.escape) { dismiss() }
@@ -724,6 +758,18 @@ private struct PaymentCodeView: View {
             if value == .active { increaseBrightness() }
             else { restoreBrightness() }
         }
+    }
+
+    private var retakeControl: some View {
+        Button(action: retake) {
+            Text("バーコードを読み直す")
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+        }
+        .font(.footnote.weight(.medium))
+        .buttonStyle(.plain)
+        .foregroundStyle(.tint)
+        .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
     }
 
     private func increaseBrightness() {
