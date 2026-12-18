@@ -1,23 +1,35 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "CFBundleDisplayName": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Queue Ticket"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queue Ticket"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "受付番号メモ"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受付番号メモ"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "ReceiptWidget"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
