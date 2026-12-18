@@ -1,0 +1,2 @@
+RECEPTION_BUNDLE_ID = net.batako.receptionticket
+#include? "Local.xcconfig"

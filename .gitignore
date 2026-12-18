@@ -1,0 +1,24 @@
+# macOS and Xcode
+.DS_Store
+DerivedData/
+build/
+.build/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+
+# Local signing and credentials
+/Config/Local.xcconfig
+.env
+.env.*
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.p8
+*.pem
+*.key
+
+# Never commit receipt images, real barcodes, or local app data
+/Private/
+/Artifacts/
+receipt.json

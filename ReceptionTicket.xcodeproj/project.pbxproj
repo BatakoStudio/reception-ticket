@@ -1,0 +1,364 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000000015 /* ReceiptWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000006 /* ReceiptWidget.swift */; };
+		000000000000000000000016 /* ReceiptActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000005 /* ReceiptActivity.swift */; };
+		00000000000000000000001E /* ReceiptWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000008 /* ReceiptWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		000000000000000000000020 /* ReceiptRecognition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000001 /* ReceiptRecognition.swift */; };
+		000000000000000000000021 /* ReceiptScan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000002 /* ReceiptScan.swift */; };
+		000000000000000000000022 /* ReceiptStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000003 /* ReceiptStore.swift */; };
+		000000000000000000000023 /* ReceptionTicketApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000004 /* ReceptionTicketApp.swift */; };
+		0000000000000000000000B2 /* ReceiptLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A2 /* ReceiptLiveActivity.swift */; };
+		0000000000000000000000B1 /* ReceiptDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A1 /* ReceiptDraft.swift */; };
+		0000000000000000000000B3 /* DebugBarcodeVerification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A3 /* DebugBarcodeVerification.swift */; };
+		0000000000000000000000B4 /* ReceiptCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A4 /* ReceiptCaptureView.swift */; };
+		000000000000000000000024 /* ReceiptActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000005 /* ReceiptActivity.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		00000000000000000000001C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000011 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00000000000000000000001B;
+			remoteInfo = ReceiptWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		00000000000000000000001F /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				00000000000000000000001E /* ReceiptWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000001 /* ReceiptRecognition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptRecognition.swift; sourceTree = "<group>"; };
+		000000000000000000000002 /* ReceiptScan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScan.swift; sourceTree = "<group>"; };
+		000000000000000000000003 /* ReceiptStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptStore.swift; sourceTree = "<group>"; };
+		000000000000000000000004 /* ReceptionTicketApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceptionTicketApp.swift; sourceTree = "<group>"; };
+		0000000000000000000000A2 /* ReceiptLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptLiveActivity.swift; sourceTree = "<group>"; };
+		0000000000000000000000A1 /* ReceiptDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptDraft.swift; sourceTree = "<group>"; };
+		0000000000000000000000A3 /* DebugBarcodeVerification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugBarcodeVerification.swift; sourceTree = "<group>"; };
+		0000000000000000000000A4 /* ReceiptCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptCaptureView.swift; sourceTree = "<group>"; };
+		000000000000000000000005 /* ReceiptActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptActivity.swift; sourceTree = "<group>"; };
+		000000000000000000000006 /* ReceiptWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptWidget.swift; sourceTree = "<group>"; };
+		000000000000000000000007 /* ReceptionTicket.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = ReceptionTicket.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000008 /* ReceiptWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = ReceiptWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		00000000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		00000000000000000000000F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		0000000000000000000000C1 /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Project.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		00000000000000000000000A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000001 /* ReceiptRecognition.swift */,
+				000000000000000000000002 /* ReceiptScan.swift */,
+				000000000000000000000003 /* ReceiptStore.swift */,
+				000000000000000000000004 /* ReceptionTicketApp.swift */,
+				0000000000000000000000A2 /* ReceiptLiveActivity.swift */,
+				0000000000000000000000A1 /* ReceiptDraft.swift */,
+				0000000000000000000000A3 /* DebugBarcodeVerification.swift */,
+				0000000000000000000000A4 /* ReceiptCaptureView.swift */,
+				000000000000000000000009 /* Info.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		00000000000000000000000B /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000005 /* ReceiptActivity.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		00000000000000000000000D /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000006 /* ReceiptWidget.swift */,
+				00000000000000000000000C /* Info.plist */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		00000000000000000000000E = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000007 /* ReceptionTicket.app */,
+				000000000000000000000008 /* ReceiptWidget.appex */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000010 = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000000A /* App */,
+				00000000000000000000000B /* Shared */,
+				00000000000000000000000D /* Widget */,
+				00000000000000000000000E,
+				00000000000000000000000F /* README.md */,
+				0000000000000000000000C1 /* Project.xcconfig */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		00000000000000000000001B /* ReceiptWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000000000001A /* Build configuration list for PBXNativeTarget "ReceiptWidget" */;
+			buildPhases = (
+				000000000000000000000017 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ReceiptWidget;
+			productName = ReceiptWidget;
+			productReference = 000000000000000000000008 /* ReceiptWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		000000000000000000000029 /* ReceptionTicket */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000028 /* Build configuration list for PBXNativeTarget "ReceptionTicket" */;
+			buildPhases = (
+				000000000000000000000025 /* Sources */,
+				00000000000000000000001F /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				00000000000000000000001D /* PBXTargetDependency */,
+			);
+			name = ReceptionTicket;
+			productName = ReceptionTicket;
+			productReference = 000000000000000000000007 /* ReceptionTicket.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000011 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2730;
+			};
+			buildConfigurationList = 000000000000000000000014 /* Build configuration list for PBXProject "ReceptionTicket" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ja,
+				Base,
+			);
+			mainGroup = 000000000000000000000010;
+			productRefGroup = 00000000000000000000000E;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000029 /* ReceptionTicket */,
+				00000000000000000000001B /* ReceiptWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000015 /* ReceiptWidget.swift in Sources */,
+				000000000000000000000016 /* ReceiptActivity.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000025 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000020 /* ReceiptRecognition.swift in Sources */,
+				000000000000000000000021 /* ReceiptScan.swift in Sources */,
+				000000000000000000000022 /* ReceiptStore.swift in Sources */,
+				000000000000000000000023 /* ReceptionTicketApp.swift in Sources */,
+				0000000000000000000000B2 /* ReceiptLiveActivity.swift in Sources */,
+				0000000000000000000000B1 /* ReceiptDraft.swift in Sources */,
+				0000000000000000000000B3 /* DebugBarcodeVerification.swift in Sources */,
+				0000000000000000000000B4 /* ReceiptCaptureView.swift in Sources */,
+				000000000000000000000024 /* ReceiptActivity.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		00000000000000000000001D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00000000000000000000001B /* ReceiptWidget */;
+			targetProxy = 00000000000000000000001C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000000000000012 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0000000000000000000000C1 /* Project.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		000000000000000000000013 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0000000000000000000000C1 /* Project.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		000000000000000000000018 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RECEPTION_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000019 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RECEPTION_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		000000000000000000000026 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RECEPTION_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000027 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RECEPTION_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000014 /* Build configuration list for PBXProject "ReceptionTicket" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000012 /* Debug */,
+				000000000000000000000013 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00000000000000000000001A /* Build configuration list for PBXNativeTarget "ReceiptWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000018 /* Debug */,
+				000000000000000000000019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000028 /* Build configuration list for PBXNativeTarget "ReceptionTicket" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000026 /* Debug */,
+				000000000000000000000027 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000011 /* Project object */;
+}
