@@ -48,8 +48,10 @@ func decode(_ bytes: Data) throws -> VNBarcodeObservation {
 var liveTracker = ReceiptScan.LiveBarcodeTracker()
 let liveFrame = canvas.makeImage()!
 precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &liveTracker, at: 1) == nil)
-precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &liveTracker, at: 2) == nil)
-let liveCode = ReceiptScan.liveBarcode(in: liveFrame, tracker: &liveTracker, at: 2.3)!
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &liveTracker, at: 2) == nil) // stale run starts over
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &liveTracker, at: 2.02) == nil)
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &liveTracker, at: 2.36) == nil)
+let liveCode = ReceiptScan.liveBarcode(in: liveFrame, tracker: &liveTracker, at: 2.72)!
 let received = try decode(liveCode.image)
 precondition(received.symbology == .code128 && received.payloadStringValue == code)
 print("Passed live barcode: stable same code and source-preserving validation")
@@ -81,11 +83,42 @@ let multiBytes = CIContext().pngRepresentation(of: CIImage(cgImage: multiFrame),
 let multiScan = try ReceiptScan.read(multiBytes, includeNumber: false)
 precondition(multiScan.barcodeCheck == .multiple && multiScan.confirmedBarcode == nil)
 var retryTracker = ReceiptScan.LiveBarcodeTracker()
-precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 1.0) == nil)
-precondition(ReceiptScan.liveBarcode(in: multiFrame, tracker: &retryTracker, at: 1.3) == nil)
-precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 1.6) == nil)
-precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 1.9) != nil)
-print("Passed multiple barcode detection and live stability reset")
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 1.00) == nil)
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 1.36) == nil)
+precondition(ReceiptScan.liveBarcode(in: multiFrame, tracker: &retryTracker, at: 1.72) == nil)
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 2.08) == nil)
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 2.44) == nil)
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 2.80) != nil)
+
+func signature(_ text: String) -> ReceiptScan.LiveBarcodeTracker.Signature {
+    .init(format: .code128, data: Data(text.utf8), text: text, isGS1: false,
+          supplementalType: .none, supplementalData: nil, supplementalText: nil)
+}
+let same = signature("012")
+let different = signature("013")
+var sequence = ReceiptScan.LiveBarcodeTracker()
+precondition(!sequence.record(same, at: 1))
+precondition(!sequence.record(same, at: 1.36))
+precondition(!sequence.record(different, at: 1.72))
+precondition(!sequence.record(different, at: 1.76)) // too close
+precondition(!sequence.record(different, at: 2.08))
+precondition(!sequence.record(nil, at: 2.44))
+precondition(!sequence.record(different, at: 2.80))
+precondition(!sequence.record(different, at: 3.16))
+precondition(sequence.record(different, at: 3.52))
+
+var focus = ReceiptScan.LiveFocusGate()
+precondition(!focus.allowsSample(isAdjusting: false, at: 1.00)) // startup
+precondition(!focus.allowsSample(isAdjusting: false, at: 1.24))
+precondition(focus.allowsSample(isAdjusting: false, at: 1.25))
+precondition(!focus.allowsSample(isAdjusting: true, at: 1.40))
+precondition(!focus.allowsSample(isAdjusting: false, at: 1.50))
+precondition(!focus.allowsSample(isAdjusting: false, at: 1.74))
+precondition(focus.allowsSample(isAdjusting: false, at: 1.76))
+focus = ReceiptScan.LiveFocusGate() // tap or camera restart
+precondition(!focus.allowsSample(isAdjusting: false, at: 2.00))
+precondition(focus.allowsSample(isAdjusting: false, at: 2.26))
+print("Passed spaced three-sample barcode verification and focus gate resets")
 
 func runWidths(_ image: CGImage) -> [Int] {
     var pixels = [UInt8](repeating: 255, count: image.width)

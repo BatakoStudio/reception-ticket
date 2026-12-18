@@ -406,9 +406,12 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
     private var rotation: CGFloat = 90 // camera queue only
     private var completion: ((Result<Data, Error>) -> Void)? // main queue only
     private var previewID = UUID() // main queue only
+    private var focusRequestID = UUID() // main queue only
     private var onBarcode: ((ScannedCode) -> Void)? // main queue only
     private var liveID: UUID? // camera queue only
     private var focusRevision = 0 // camera queue only
+    private var liveFocusRequestID = UUID() // camera queue only
+    private var liveFocusGate = ReceiptScan.LiveFocusGate() // camera queue only
     private var tracker = ReceiptScan.LiveBarcodeTracker() // camera queue only
     private var lastFrameTime: TimeInterval = -.infinity // camera queue only
 
@@ -441,12 +444,13 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
     private func startSession() {
         error = nil
         let id = previewID
+        let currentFocus = focusRequestID
         let live = onBarcode != nil
         queue.async {
             self.liveID = nil
             self.focusRevision += 1
-            self.tracker = ReceiptScan.LiveBarcodeTracker()
-            self.lastFrameTime = -.infinity
+            self.liveFocusRequestID = currentFocus
+            self.resetLiveVerification()
             let firstStart = !self.configured
             if firstStart {
                 guard let device = self.device, let input = try? AVCaptureDeviceInput(device: device) else {
@@ -535,7 +539,7 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
         queue.async {
             self.liveID = nil
             self.focusRevision += 1
-            self.tracker = ReceiptScan.LiveBarcodeTracker()
+            self.resetLiveVerification()
             if self.session.isRunning { self.session.stopRunning() }
         }
     }
@@ -543,7 +547,11 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
     func focus(at point: CGPoint, didRequest: @escaping () -> Void) {
         guard ready, !capturing, wantsRunning else { return }
         let id = previewID
+        let requestID = UUID()
+        focusRequestID = requestID
         queue.async {
+            self.liveFocusRequestID = requestID
+            self.resetLiveVerification()
             guard self.session.isRunning, let device = self.device,
                   device.isFocusPointOfInterestSupported else { return }
             let oneShot = device.isFocusModeSupported(.autoFocus)
@@ -601,15 +609,38 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
         }
     }
 
+    // This is called only on the camera queue.
+    private func resetLiveVerification() {
+        tracker = ReceiptScan.LiveBarcodeTracker()
+        liveFocusGate = ReceiptScan.LiveFocusGate()
+        lastFrameTime = -.infinity
+    }
+
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard let id = liveID, let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        let time = ProcessInfo.processInfo.systemUptime
-        guard time - lastFrameTime >= 0.24 else { return }
+        guard let id = liveID else { return }
+        let time = CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
+        // Observe every delivered frame for autofocus, even between recognition samples.
+        guard liveFocusGate.allowsSample(isAdjusting: device?.isAdjustingFocus == true, at: time) else {
+            tracker = ReceiptScan.LiveBarcodeTracker()
+            lastFrameTime = -.infinity
+            return
+        }
+        guard time - lastFrameTime >= ReceiptScan.LiveBarcodeTracker.minimumInterval else { return }
         lastFrameTime = time
-        guard let code = ReceiptScan.liveBarcode(in: buffer, tracker: &tracker, at: time) else { return }
-        liveID = nil
+        guard let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else {
+            _ = tracker.record(nil, at: time)
+            return
+        }
+        let code = ReceiptScan.liveBarcode(in: buffer, tracker: &tracker, at: time)
+        if device?.isAdjustingFocus == true {
+            resetLiveVerification()
+            return
+        }
+        guard let code else { return }
+        let requestID = liveFocusRequestID
         DispatchQueue.main.async {
-            guard self.wantsRunning, self.previewID == id, !self.capturing else { return }
+            guard self.wantsRunning, self.previewID == id, self.focusRequestID == requestID,
+                  !self.capturing else { return }
             self.onBarcode?(code)
         }
     }

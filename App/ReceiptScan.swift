@@ -103,7 +103,28 @@ enum ReceiptScan {
                           unsupportedCodeCount: rejected, requiresNumberConfirmation: numbers.requiresConfirmation)
     }
 
+    struct LiveFocusGate {
+        static let settlingInterval: TimeInterval = 0.25
+        private var stableSince: TimeInterval?
+
+        mutating func allowsSample(isAdjusting: Bool, at time: TimeInterval) -> Bool {
+            guard time.isFinite, !isAdjusting else {
+                stableSince = nil
+                return false
+            }
+            if let stableSince, time >= stableSince {
+                return time - stableSince >= Self.settlingInterval
+            }
+            stableSince = time
+            return false
+        }
+    }
+
     struct LiveBarcodeTracker {
+        static let minimumInterval: TimeInterval = 0.35
+        static let maximumInterval: TimeInterval = 0.85
+        static let requiredMatches = 3
+
         struct Signature: Equatable {
             let format: VNBarcodeSymbology
             let data: Data?
@@ -114,14 +135,19 @@ enum ReceiptScan {
             let supplementalText: String?
         }
 
-        private var last: (signature: Signature, time: TimeInterval)?
+        private var last: (signature: Signature, time: TimeInterval, matches: Int)?
 
-        mutating func seesAgain(_ signature: Signature?, at time: TimeInterval) -> Bool {
-            guard let signature else { last = nil; return false }
-            defer { last = (signature, time) }
-            guard let last, last.signature == signature else { return false }
-            let elapsed = time - last.time
-            return elapsed >= 0.12 && elapsed <= 0.85
+        mutating func record(_ signature: Signature?, at time: TimeInterval) -> Bool {
+            guard let signature, time.isFinite else { last = nil; return false }
+            guard let previous = last, previous.signature == signature,
+                  time >= previous.time, time - previous.time <= Self.maximumInterval else {
+                last = (signature, time, 1)
+                return false
+            }
+            guard time - previous.time >= Self.minimumInterval else { return false }
+            let matches = min(Self.requiredMatches, previous.matches + 1)
+            last = (signature, time, matches)
+            return matches == Self.requiredMatches
         }
     }
 
@@ -129,7 +155,10 @@ enum ReceiptScan {
         let frame = CIImage(cvPixelBuffer: buffer)
         let scale = min(1, 1920 / max(frame.extent.width, frame.extent.height))
         let image = frame.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
-        guard let raster = context.createCGImage(image, from: image.extent.integral) else { return nil }
+        guard let raster = context.createCGImage(image, from: image.extent.integral) else {
+            _ = tracker.record(nil, at: time)
+            return nil
+        }
         return liveBarcode(in: raster, tracker: &tracker, at: time)
     }
 
@@ -138,7 +167,7 @@ enum ReceiptScan {
         try? VNImageRequestHandler(cgImage: image).perform([request])
         guard let observations = request.results, observations.count == 1, let code = observations.first,
               code.payloadData != nil || code.payloadStringValue != nil else {
-            _ = tracker.seesAgain(nil, at: time)
+            _ = tracker.record(nil, at: time)
             return nil
         }
         let signature = LiveBarcodeTracker.Signature(
@@ -146,7 +175,7 @@ enum ReceiptScan {
             isGS1: code.isGS1DataCarrier, supplementalType: code.supplementalCompositeType,
             supplementalData: code.supplementalPayloadData, supplementalText: code.supplementalPayloadString
         )
-        guard tracker.seesAgain(signature, at: time),
+        guard tracker.record(signature, at: time),
               let png = preserveSymbol(in: image, observation: code) else { return nil }
         return ScannedCode(format: code.symbology.rawValue, image: png)
     }
