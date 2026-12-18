@@ -80,7 +80,7 @@ struct HomeView: View {
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle(editor ? "受付票を確認" : "受付票")
+            .navigationTitle(editor ? "受付票を確認" : "受付番号メモ")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if editor {
