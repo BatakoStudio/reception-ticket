@@ -65,6 +65,28 @@ precondition(preservedQR.codes.count == 1)
 let qrOutput = try decode(preservedQR.codes[0].image)
 precondition(qrOutput.symbology == .qr && qrOutput.payloadStringValue == qrText)
 
+let qrImage = CIContext().createCGImage(qi, from: qi.extent)!
+let multiCanvas = CGContext(data: nil, width: 1200, height: 850, bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+multiCanvas.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+multiCanvas.fill(CGRect(x: 0, y: 0, width: 1200, height: 850))
+multiCanvas.draw(codeImage, in: CGRect(x: 80, y: 500, width: codeImage.width, height: codeImage.height))
+multiCanvas.draw(qrImage, in: CGRect(x: 775, y: 155, width: qrImage.width, height: qrImage.height))
+let multiFrame = multiCanvas.makeImage()!
+let multiRequest = VNDetectBarcodesRequest()
+try VNImageRequestHandler(cgImage: multiFrame).perform([multiRequest])
+precondition(multiRequest.results?.count == 2)
+let multiBytes = CIContext().pngRepresentation(of: CIImage(cgImage: multiFrame), format: .RGBA8,
+                                               colorSpace: CGColorSpaceCreateDeviceRGB())!
+let multiScan = try ReceiptScan.read(multiBytes, includeNumber: false)
+precondition(multiScan.barcodeCheck == .multiple && multiScan.confirmedBarcode == nil)
+var retryTracker = ReceiptScan.LiveBarcodeTracker()
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 1.0) == nil)
+precondition(ReceiptScan.liveBarcode(in: multiFrame, tracker: &retryTracker, at: 1.3) == nil)
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 1.6) == nil)
+precondition(ReceiptScan.liveBarcode(in: liveFrame, tracker: &retryTracker, at: 1.9) != nil)
+print("Passed multiple barcode detection and live stability reset")
+
 func runWidths(_ image: CGImage) -> [Int] {
     var pixels = [UInt8](repeating: 255, count: image.width)
     pixels.withUnsafeMutableBytes { buffer in

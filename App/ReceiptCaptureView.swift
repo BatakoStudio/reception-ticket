@@ -132,11 +132,19 @@ struct ReceiptCaptureView: View {
                     indicator(title, check: result.numberCheck)
                 }
             }
-            indicator(String(localized: "Barcode"), check: result.barcodeCheck)
+            let multipleBarcodes = result.barcodeCheck == .multiple
+            indicator(String(localized: "Barcode"), check: result.barcodeCheck,
+                      status: multipleBarcodes ? String(localized: "Multiple Barcodes Detected") : nil)
             if result.canUsePhotoAutomatically(barcodeOnly: barcodeOnly) {
                 Text(barcodeOnly ? String(localized: "Adding Barcode…") : String(localized: "Saving Ticket…"))
                     .font(.footnote).foregroundStyle(.secondary)
             } else {
+                if multipleBarcodes {
+                    Text(String(localized: "Frame only the payment barcode."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
                 retakeButton
                 if !barcodeOnly, let action = result.reviewAction {
                     Button(action.title) { finish(result, action) }
@@ -242,11 +250,11 @@ struct ReceiptCaptureView: View {
         .controlSize(.large)
     }
 
-    private func indicator(_ title: String, check: ScanResult.FieldCheck) -> some View {
+    private func indicator(_ title: String, check: ScanResult.FieldCheck, status: String? = nil) -> some View {
         HStack {
             Text(title).font(.subheadline.weight(.semibold))
             Spacer()
-            Label(check.text, systemImage: check == .ok ? "checkmark.circle.fill" : "exclamationmark.circle")
+            Label(status ?? check.text, systemImage: check == .ok ? "checkmark.circle.fill" : "exclamationmark.circle")
                 .font(.subheadline)
                 .foregroundStyle(check == .ok ? Color.teal : Color.primary)
         }

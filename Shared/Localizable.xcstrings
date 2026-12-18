@@ -67,17 +67,6 @@
         }
       }
     },
-    "Barcode %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バーコード %lld"
-          }
-        }
-      }
-    },
     "Barcode Comparison": {
       "extractionState": "manual",
       "localizations": {
@@ -166,17 +155,6 @@
         }
       }
     },
-    "Choose a Barcode": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バーコード候補を選ぶ"
-          }
-        }
-      }
-    },
     "Choose a Number": {
       "extractionState": "manual",
       "localizations": {
@@ -261,17 +239,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "受付票を開けませんでした。iPhoneのロック解除後にもう一度お試しください。"
-          }
-        }
-      }
-    },
-    "Couldn’t read the barcode in this image.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今回の画像からは読み取れませんでした。"
           }
         }
       }
@@ -529,6 +496,17 @@
         }
       }
     },
+    "Frame only the payment barcode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会計バーコードを1つだけ枠に入れてください。"
+          }
+        }
+      }
+    },
     "Frame the full barcode, including the side margins.": {
       "extractionState": "manual",
       "localizations": {
@@ -573,17 +551,6 @@
         }
       }
     },
-    "Include the full barcode and the margins on both sides.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バーコード全体と左右の余白を入れてください。"
-          }
-        }
-      }
-    },
     "Incomplete Scan": {
       "extractionState": "manual",
       "localizations": {
@@ -617,13 +584,13 @@
         }
       }
     },
-    "Multiple Barcodes Found": {
+    "Multiple Barcodes Detected": {
       "extractionState": "manual",
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "候補あり"
+            "value": "バーコードを複数検出"
           }
         }
       }
@@ -657,17 +624,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "確認が必要"
-          }
-        }
-      }
-    },
-    "No barcode found.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バーコードが見つかりませんでした。"
           }
         }
       }
@@ -749,17 +705,6 @@
         }
       }
     },
-    "Original Code Kept": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "元のコードを保持"
-          }
-        }
-      }
-    },
     "Paper Ticket": {
       "extractionState": "manual",
       "localizations": {
@@ -778,17 +723,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "会計バーコード"
-          }
-        }
-      }
-    },
-    "Payment Barcode Options": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "会計バーコードの候補"
           }
         }
       }
@@ -1097,17 +1031,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "カメラで読み取る"
-          }
-        }
-      }
-    },
-    "Scanned": {
-      "extractionState": "manual",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "読み取り済み"
           }
         }
       }

@@ -3,9 +3,7 @@ import Foundation
 struct ReceiptDraft {
     var number = ""
     var candidates: [String] = []
-    var codes: [ScannedCode] = []
     var barcode: Data?
-    private(set) var barcodeReadIssue: ScanResult.FieldCheck? = nil
 
     var validNumber: String? {
         let value = ReceiptRecognition.normalize(number).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -15,47 +13,12 @@ struct ReceiptDraft {
     mutating func apply(_ result: ScanResult) {
         candidates = result.candidates
         if number.isEmpty, !result.requiresNumberConfirmation, let first = candidates.first { number = first }
-        applyBarcodeScan(result, replacing: false)
+        applyBarcodeScan(result)
     }
 
-    var barcodeStatus: String {
-        if barcodeReadIssue != nil, barcode != nil { return String(localized: "Original Code Kept") }
-        if codes.count > 1 && !codes.contains(where: { $0.image == barcode }) { return String(localized: "Multiple Barcodes Found") }
-        return barcode == nil ? String(localized: "Not Added") : String(localized: "Scanned")
-    }
-
-    var barcodeGuidance: String? {
-        guard let barcodeReadIssue else { return nil }
-        if barcode != nil { return String(localized: "Couldn’t read the barcode in this image.") }
-        return barcodeReadIssue == .invalid
-            ? String(localized: "Include the full barcode and the margins on both sides.")
-            : String(localized: "No barcode found.")
-    }
-
-    mutating func applyBarcodeScan(_ result: ScanResult, replacing: Bool = true) {
-        let check = result.barcodeCheck
-        switch check {
-        case .missing, .invalid, .needsConfirmation:
-            barcodeReadIssue = check
-            codes = []
-        case .ok, .multiple:
-            barcodeReadIssue = nil
-            let previous = barcode
-            applyBarcodes(result.codes)
-            if replacing && barcode == nil { barcode = previous }
-        }
-    }
-
-    mutating func selectBarcode(_ code: ScannedCode) {
+    mutating func applyBarcodeScan(_ result: ScanResult) {
+        guard let code = result.confirmedBarcode else { return }
         barcode = code.image
-        barcodeReadIssue = nil
-    }
-
-    mutating func applyBarcodes(_ scannedCodes: [ScannedCode]) {
-        guard !scannedCodes.isEmpty else { return }
-        barcodeReadIssue = nil
-        codes = scannedCodes
-        barcode = codes.count == 1 ? codes.first?.image : nil
     }
 }
 

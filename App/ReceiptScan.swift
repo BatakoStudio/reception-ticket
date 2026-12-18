@@ -44,27 +44,29 @@ struct ScanResult: Sendable {
         return codes.count == 1 ? .ok : .multiple
     }
 
-    var canAutoRegister: Bool { numberCheck == .ok && barcodeCheck == .ok }
+    var confirmedBarcode: ScannedCode? {
+        barcodeCheck == .ok ? codes.first : nil
+    }
+
+    var canAutoRegister: Bool { numberCheck == .ok && confirmedBarcode != nil }
 
     func canUsePhotoAutomatically(barcodeOnly: Bool) -> Bool {
-        barcodeOnly ? barcodeCheck == .ok : canAutoRegister
+        barcodeOnly ? confirmedBarcode != nil : canAutoRegister
     }
     enum ReviewAction: Equatable {
-        case numberOnly, enterNumber, chooseBarcode
+        case numberOnly, enterNumber
 
         var title: String {
             switch self {
             case .numberOnly: String(localized: "Save Number Only")
             case .enterNumber: String(localized: "Enter Number Manually")
-            case .chooseBarcode: String(localized: "Choose a Barcode")
             }
         }
     }
 
     var reviewAction: ReviewAction? {
         if numberCheck != .ok { return .enterNumber }
-        if barcodeCheck == .multiple { return .chooseBarcode }
-        return barcodeCheck == .ok ? nil : .numberOnly
+        return confirmedBarcode == nil ? .numberOnly : nil
     }
 
     var hasUsableField: Bool {

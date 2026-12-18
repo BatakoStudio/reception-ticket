@@ -46,7 +46,6 @@ struct HomeView: View {
     @State private var manualNumberEntry = false
     @State private var editingNumber = false
     @State private var inlineNumber = ""
-    @State private var choosingBarcode = false
     @State private var display = false
     @State private var paymentRetakeRequested = false
     @State private var deleting = false
@@ -144,9 +143,6 @@ struct HomeView: View {
                 captureRoute = nil
                 if let result { applyScan(result, barcodeOnly: route == .barcode, action: action) }
             }
-        }
-        .sheet(isPresented: $choosingBarcode) {
-            barcodeChoices
         }
         .sheet(isPresented: $display, onDismiss: presentPaymentRetake) {
             if let png = receipt?.paymentBarcode {
@@ -549,44 +545,6 @@ struct HomeView: View {
         }
     }
 
-    private var barcodeChoices: some View {
-        NavigationStack {
-            List(draft.codes) { code in
-                Button {
-                    choosingBarcode = false
-                    if let receipt, !editor {
-                        saveBarcode(code.image, to: receipt)
-                    } else {
-                        draft.selectBarcode(code)
-                    }
-                } label: {
-                    HStack {
-                        if let image = UIImage(data: code.image) {
-                            Image(uiImage: image).resizable().interpolation(.none).scaledToFit().frame(height: 42)
-                                .accessibilityHidden(true)
-                        }
-                        Spacer()
-                        Image(systemName: draft.barcode == code.image ? "checkmark.circle.fill" : "circle")
-                            .accessibilityHidden(true)
-                    }
-                }
-                .accessibilityLabel(String(localized: "Barcode \((draft.codes.firstIndex { $0.id == code.id } ?? 0) + 1)"))
-                .accessibilityAddTraits(draft.barcode == code.image ? .isSelected : [])
-            }
-            .navigationTitle(String(localized: "Payment Barcode Options"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        choosingBarcode = false
-                    } label: {
-                        Label(String(localized: "Close"), systemImage: "xmark").labelStyle(.iconOnly)
-                    }
-                }
-            }
-        }
-    }
-
     private func beginManualNumberEntry() {
         draft = ReceiptDraft()
         manualNumberEntry = true
@@ -595,14 +553,9 @@ struct HomeView: View {
 
     private func applyScan(_ result: ScanResult, barcodeOnly: Bool, action: ScanResult.ReviewAction? = nil) {
         if barcodeOnly, let receipt, !editor {
-            switch result.barcodeCheck {
-            case .ok:
-                if let code = result.codes.first { saveBarcode(code.image, to: receipt) }
-            case .multiple:
-                draft = ReceiptDraft()
-                draft.applyBarcodeScan(result)
-                choosingBarcode = true
-            default:
+            if let code = result.confirmedBarcode {
+                saveBarcode(code.image, to: receipt)
+            } else {
                 alertMessage = receipt.paymentBarcode == nil
                     ? String(localized: "Couldn’t read the barcode.")
                     : String(localized: "Couldn’t read the barcode. The original was kept.")
@@ -639,7 +592,6 @@ struct HomeView: View {
         postCaptureAction = nil
         guard editor else { return }
         if action == .enterNumber { numberFocused = true }
-        if action == .chooseBarcode { choosingBarcode = true }
     }
 
     private func saveReceipt() {
@@ -652,7 +604,6 @@ struct HomeView: View {
             editor = false
             manualNumberEntry = false
             draft.candidates = []
-            draft.codes = []
             draft.barcode = nil
         } catch {
             editor = true
