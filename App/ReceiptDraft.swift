@@ -19,17 +19,17 @@ struct ReceiptDraft {
     }
 
     var barcodeStatus: String {
-        if barcodeReadIssue != nil, barcode != nil { return "元のコードを保持" }
-        if codes.count > 1 && !codes.contains(where: { $0.image == barcode }) { return "候補あり" }
-        return barcode == nil ? "未登録" : "読み取り済み"
+        if barcodeReadIssue != nil, barcode != nil { return String(localized: "Original Code Kept") }
+        if codes.count > 1 && !codes.contains(where: { $0.image == barcode }) { return String(localized: "Multiple Barcodes Found") }
+        return barcode == nil ? String(localized: "Not Added") : String(localized: "Scanned")
     }
 
     var barcodeGuidance: String? {
         guard let barcodeReadIssue else { return nil }
-        if barcode != nil { return "今回の画像からは読み取れませんでした。" }
+        if barcode != nil { return String(localized: "Couldn’t read the barcode in this image.") }
         return barcodeReadIssue == .invalid
-            ? "バーコード全体と左右の余白を入れてください。"
-            : "バーコードが見つかりませんでした。"
+            ? String(localized: "Include the full barcode and the margins on both sides.")
+            : String(localized: "No barcode found.")
     }
 
     mutating func applyBarcodeScan(_ result: ScanResult, replacing: Bool = true) {
@@ -69,17 +69,17 @@ struct ReceiptCaptureProgress {
 
         var instruction: String {
             switch self {
-            case .both: "受付番号とバーコードが入るように撮影"
-            case .number: "同じ受付票の受付番号だけを撮影"
-            case .barcode: "バーコード全体と左右の余白を入れて撮影"
+            case .both: String(localized: "Frame the queue number and barcode.")
+            case .number: String(localized: "Frame just the queue number on the same ticket.")
+            case .barcode: String(localized: "Frame the full barcode, including the side margins.")
             }
         }
 
         var retryLabel: String {
             switch self {
-            case .both: "再撮影"
-            case .number: "受付番号だけ撮り直す"
-            case .barcode: "バーコードだけ撮り直す"
+            case .both: String(localized: "Retake Photo")
+            case .number: String(localized: "Rescan Queue Number")
+            case .barcode: String(localized: "Rescan Barcode")
             }
         }
     }

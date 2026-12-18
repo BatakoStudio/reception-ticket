@@ -31,7 +31,7 @@ struct ReceiptWidget: Widget {
             }
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { Text("受付番号") }
+                DynamicIslandExpandedRegion(.leading) { Text("Queue Number") }
                 DynamicIslandExpandedRegion(.trailing) { Text(context.state.number).monospacedDigit() }
             } compactLeading: {
                 Image(systemName: "ticket")
@@ -54,7 +54,7 @@ private struct ReceiptActivityContent: View {
     var body: some View {
         if family == .small {
             VStack(spacing: 0) {
-                Text("受付番号").font(.caption.weight(.semibold))
+                Text("Queue Number").font(.caption.weight(.semibold))
                 GeometryReader { available in
                     // Size the visible digits to the remaining height, not the full font line box.
                     let fontSize = min(68, max(1, available.size.height * 1.24))
@@ -83,7 +83,7 @@ private struct ReceiptLockScreenView: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            Text("受付番号").font(.caption.weight(.semibold))
+            Text("Queue Number").font(.caption.weight(.semibold))
             Text(number)
                 .font(.system(size: 64, weight: .bold, design: .rounded))
                 .monospacedDigit()
@@ -96,7 +96,7 @@ private struct ReceiptLockScreenView: View {
         .overlay(alignment: .trailing) {
             Image(systemName: "barcode.viewfinder")
                 .font(.title2)
-                .accessibilityLabel("受付票を開く")
+                .accessibilityLabel("Open Ticket")
                 .padding(.trailing, 16)
         }
         .padding(.vertical, 8)

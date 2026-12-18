@@ -20,6 +20,10 @@
 		0000000000000000000000B4 /* ReceiptCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A4 /* ReceiptCaptureView.swift */; };
 		000000000000000000000024 /* ReceiptActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000005 /* ReceiptActivity.swift */; };
 		0000000000000000000000C3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000C2 /* Assets.xcassets */; };
+		0000000000000000000000D4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000D1 /* Localizable.xcstrings */; };
+		0000000000000000000000D5 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000D2 /* InfoPlist.xcstrings */; };
+		0000000000000000000000D6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000D1 /* Localizable.xcstrings */; };
+		0000000000000000000000D7 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000D3 /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -64,6 +68,9 @@
 		00000000000000000000000F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		0000000000000000000000C1 /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Project.xcconfig; sourceTree = "<group>"; };
 		0000000000000000000000C2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		0000000000000000000000D1 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		0000000000000000000000D2 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		0000000000000000000000D3 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -80,6 +87,7 @@
 				0000000000000000000000A4 /* ReceiptCaptureView.swift */,
 				0000000000000000000000C2 /* Assets.xcassets */,
 				000000000000000000000009 /* Info.plist */,
+				0000000000000000000000D2 /* InfoPlist.xcstrings */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -88,6 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000005 /* ReceiptActivity.swift */,
+				0000000000000000000000D1 /* Localizable.xcstrings */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -97,6 +106,7 @@
 			children = (
 				000000000000000000000006 /* ReceiptWidget.swift */,
 				00000000000000000000000C /* Info.plist */,
+				0000000000000000000000D3 /* InfoPlist.xcstrings */,
 			);
 			path = Widget;
 			sourceTree = "<group>";
@@ -129,6 +139,7 @@
 			buildConfigurationList = 00000000000000000000001A /* Build configuration list for PBXNativeTarget "ReceiptWidget" */;
 			buildPhases = (
 				000000000000000000000017 /* Sources */,
+				0000000000000000000000D8 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -167,9 +178,10 @@
 			};
 			buildConfigurationList = 000000000000000000000014 /* Build configuration list for PBXProject "ReceptionTicket" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = ja;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				en,
 				ja,
 				Base,
 			);
@@ -190,6 +202,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				0000000000000000000000C3 /* Assets.xcassets in Resources */,
+				0000000000000000000000D4 /* Localizable.xcstrings in Resources */,
+				0000000000000000000000D5 /* InfoPlist.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0000000000000000000000D8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0000000000000000000000D6 /* Localizable.xcstrings in Resources */,
+				0000000000000000000000D7 /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1,0 +1,1370 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ (hex)": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@（16進数）"
+          }
+        }
+      }
+    },
+    "%lld of 2 scanned": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / 2 読み取り済み"
+          }
+        }
+      }
+    },
+    "Adding Barcode…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコードを取り込みます"
+          }
+        }
+      }
+    },
+    "Allow camera access in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定でカメラの使用を許可してください。"
+          }
+        }
+      }
+    },
+    "Back": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
+          }
+        }
+      }
+    },
+    "Barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコード"
+          }
+        }
+      }
+    },
+    "Barcode %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコード %lld"
+          }
+        }
+      }
+    },
+    "Barcode Comparison": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコード照合"
+          }
+        }
+      }
+    },
+    "Barcode for Payment": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会計用バーコード"
+          }
+        }
+      }
+    },
+    "Barcode printed on the ticket": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紙に印刷されたバーコード"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        }
+      }
+    },
+    "Capture Image": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撮影する"
+          }
+        }
+      }
+    },
+    "Check separately whether the payment machine can scan the iPhone screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会計機がiPhone画面から読み取れるかは、別途確認が必要です。"
+          }
+        }
+      }
+    },
+    "Checking Barcode…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコードを確認中"
+          }
+        }
+      }
+    },
+    "Checking Scan…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取りを確認中"
+          }
+        }
+      }
+    },
+    "Choose a Barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコード候補を選ぶ"
+          }
+        }
+      }
+    },
+    "Choose a Number": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "候補から選ぶ"
+          }
+        }
+      }
+    },
+    "Close": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        }
+      }
+    },
+    "Compare Paper and Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紙と画面を照合"
+          }
+        }
+      }
+    },
+    "Comparison Result": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照合結果"
+          }
+        }
+      }
+    },
+    "Confirm Number": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号を確認"
+          }
+        }
+      }
+    },
+    "Couldn’t delete the ticket.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付票を削除できませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t open the photo.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真を開けませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t open the ticket. Unlock your iPhone and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付票を開けませんでした。iPhoneのロック解除後にもう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Couldn’t read the barcode in this image.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今回の画像からは読み取れませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t read the barcode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコードを読み取れませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t read the barcode. The original was kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコードを読み取れなかったため、元のコードを残しました。"
+          }
+        }
+      }
+    },
+    "Couldn’t read the photo.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真を読み取れませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t save the payment barcode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会計バーコードを保存できませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t save the queue number.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号を保存できませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t save the ticket.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付票を保存できませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t show the barcode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコードを表示できませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t show the number on the Lock Screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック画面に表示できませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t start the camera.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラを起動できませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn’t take the photo. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撮影できませんでした。もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        }
+      }
+    },
+    "Delete Ticket": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付票を削除"
+          }
+        }
+      }
+    },
+    "Delete this ticket?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この受付票を削除しますか？"
+          }
+        }
+      }
+    },
+    "Developer Tools": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開発ツール"
+          }
+        }
+      }
+    },
+    "Different Contents": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容が不一致"
+          }
+        }
+      }
+    },
+    "Different Formats": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "規格が不一致"
+          }
+        }
+      }
+    },
+    "Edit Queue Number": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号を編集"
+          }
+        }
+      }
+    },
+    "Encoded bytes were unavailable, so a full match could not be verified.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バイト列は取得できず、完全一致は確認できません。"
+          }
+        }
+      }
+    },
+    "Enter Number Manually": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号を手入力"
+          }
+        }
+      }
+    },
+    "Enter Queue Number": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号を入力"
+          }
+        }
+      }
+    },
+    "Enter Queue Number Manually": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号を手入力"
+          }
+        }
+      }
+    },
+    "For Development": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開発用"
+          }
+        }
+      }
+    },
+    "Frame just the queue number on the same ticket.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じ受付票の受付番号だけを撮影"
+          }
+        }
+      }
+    },
+    "Frame the full barcode, including the side margins.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコード全体と左右の余白を入れて撮影"
+          }
+        }
+      }
+    },
+    "Frame the queue number and barcode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号とバーコードが入るように撮影"
+          }
+        }
+      }
+    },
+    "Hide Keyboard": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードを閉じる"
+          }
+        }
+      }
+    },
+    "Hold the barcode up to the scanner.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取り口にかざしてください"
+          }
+        }
+      }
+    },
+    "Include the full barcode and the margins on both sides.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコード全体と左右の余白を入れてください。"
+          }
+        }
+      }
+    },
+    "Incomplete Scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取り不完全"
+          }
+        }
+      }
+    },
+    "Line up the entire barcode inside the frame. It scans automatically.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコード全体を枠に合わせると自動で読み取ります"
+          }
+        }
+      }
+    },
+    "Match": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一致"
+          }
+        }
+      }
+    },
+    "Multiple Barcodes Found": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "候補あり"
+          }
+        }
+      }
+    },
+    "Multiple Results": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "候補が複数"
+          }
+        }
+      }
+    },
+    "Multiple barcodes found. Capture only the one you want to compare.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコードが複数見つかりました。比較したいもの１つだけを撮ってください。"
+          }
+        }
+      }
+    },
+    "Needs Confirmation": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認が必要"
+          }
+        }
+      }
+    },
+    "No barcode found.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコードが見つかりませんでした。"
+          }
+        }
+      }
+    },
+    "No values to display": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示できる値がありません"
+          }
+        }
+      }
+    },
+    "Not Added": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未登録"
+          }
+        }
+      }
+    },
+    "Not Detected": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未検出"
+          }
+        }
+      }
+    },
+    "Not Scanned": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未読み取り"
+          }
+        }
+      }
+    },
+    "Number Suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号候補"
+          }
+        }
+      }
+    },
+    "Open Ticket": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付票を開く"
+          }
+        }
+      }
+    },
+    "Opens the barcode comparison tool.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコード照合を開きます"
+          }
+        }
+      }
+    },
+    "Original Code Kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元のコードを保持"
+          }
+        }
+      }
+    },
+    "Paper Ticket": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紙の受付票"
+          }
+        }
+      }
+    },
+    "Payment Barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会計バーコード"
+          }
+        }
+      }
+    },
+    "Payment Barcode Options": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会計バーコードの候補"
+          }
+        }
+      }
+    },
+    "Payment barcode shown in the app": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリで表示した会計バーコード"
+          }
+        }
+      }
+    },
+    "Queue Number": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号"
+          }
+        }
+      }
+    },
+    "Queue Ticket": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号メモ"
+          }
+        }
+      }
+    },
+    "Queue number, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号、%@"
+          }
+        }
+      }
+    },
+    "Queue number: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号：%@"
+          }
+        }
+      }
+    },
+    "Read your queue number and payment barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号と会計バーコードを読み取る"
+          }
+        }
+      }
+    },
+    "Rescan Barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコードだけ撮り直す"
+          }
+        }
+      }
+    },
+    "Rescan Queue Number": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号だけ撮り直す"
+          }
+        }
+      }
+    },
+    "Rescan Required": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要読み直し"
+          }
+        }
+      }
+    },
+    "Retake Image": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撮り直す"
+          }
+        }
+      }
+    },
+    "Retake Number Photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号を撮り直す"
+          }
+        }
+      }
+    },
+    "Retake Photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再撮影"
+          }
+        }
+      }
+    },
+    "Retake the photo, including the full barcode and its side margins.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコード全体と左右の余白が入るように、もう一度撮ってください。"
+          }
+        }
+      }
+    },
+    "Review Ticket": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付票を確認"
+          }
+        }
+      }
+    },
+    "Save": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
+          }
+        }
+      }
+    },
+    "Save Number Only": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号だけで登録"
+          }
+        }
+      }
+    },
+    "Save Number Without Barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号だけ登録"
+          }
+        }
+      }
+    },
+    "Save Queue Number": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号を登録"
+          }
+        }
+      }
+    },
+    "Save Ticket": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付票を登録"
+          }
+        }
+      }
+    },
+    "Saving Ticket…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付票を登録します"
+          }
+        }
+      }
+    },
+    "Scan Barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコードを撮る"
+          }
+        }
+      }
+    },
+    "Scan Barcode Again": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーコードを読み直す"
+          }
+        }
+      }
+    },
+    "Scan Failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取りできませんでした"
+          }
+        }
+      }
+    },
+    "Scan Queue Number": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付番号を撮る"
+          }
+        }
+      }
+    },
+    "Scan Ticket": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付票を撮る"
+          }
+        }
+      }
+    },
+    "Scan from Photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真から読み取る"
+          }
+        }
+      }
+    },
+    "Scan the paper ticket and the iPhone payment screen separately. Include just one barcode per image.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紙の受付票とiPhoneの会計画面を別々に読み取ります。1枚にはバーコードを1つだけ入れてください。"
+          }
+        }
+      }
+    },
+    "Scan with Camera": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラで読み取る"
+          }
+        }
+      }
+    },
+    "Scanned": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取り済み"
+          }
+        }
+      }
+    },
+    "Scanned Value": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取った値"
+          }
+        }
+      }
+    },
+    "Scanned data stays on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取った内容はこの端末内だけに保存します。"
+          }
+        }
+      }
+    },
+    "Scanned values are hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取った値は非表示です"
+          }
+        }
+      }
+    },
+    "Scanned values may contain patient IDs. This tool does not save or send values or images.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取った値には患者IDが含まれる場合があります。アプリは値や画像を保存・送信しません。"
+          }
+        }
+      }
+    },
+    "Scanned · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読取済み · %@"
+          }
+        }
+      }
+    },
+    "Scans the payment barcode on your paper ticket.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紙の受付票から会計バーコードを読み取ります"
+          }
+        }
+      }
+    },
+    "Shown on Lock Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック画面表示：有効"
+          }
+        }
+      }
+    },
+    "Shows the barcode for the payment machine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会計機にかざすバーコードを表示します"
+          }
+        }
+      }
+    },
+    "Supplemental Data": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "付加データ"
+          }
+        }
+      }
+    },
+    "Take Photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撮影"
+          }
+        }
+      }
+    },
+    "Take Photo Manually": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動で撮影"
+          }
+        }
+      }
+    },
+    "Text Match Only": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字列のみ一致"
+          }
+        }
+      }
+    },
+    "The barcodes encode different values. Use the paper ticket for payment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "２つのコードの中身が異なります。会計には紙の受付票を使ってください。"
+          }
+        }
+      }
+    },
+    "The barcodes use different formats.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "２つのコードは同じ規格・形式ではありません。"
+          }
+        }
+      }
+    },
+    "The camera is unavailable on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末ではカメラを使用できません。"
+          }
+        }
+      }
+    },
+    "The data needed to compare the barcodes was unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比較に必要なデータを取得できませんでした。"
+          }
+        }
+      }
+    },
+    "The format and encoded bytes match.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "規格と中身のバイト列が一致しました。"
+          }
+        }
+      }
+    },
+    "The queue number will also disappear from the Lock Screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック画面の受付番号も消えます。"
+          }
+        }
+      }
+    },
+    "Ticket": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付票"
+          }
+        }
+      }
+    },
+    "Turn on Live Activities in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定でライブアクティビティをオンにしてください。"
+          }
+        }
+      }
+    },
+    "Unable to Compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判定できません"
+          }
+        }
+      }
+    },
+    "Use your paper ticket instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紙の受付票をお使いください。"
+          }
+        }
+      }
+    },
+    "iPhone Payment Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneの会計画面"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

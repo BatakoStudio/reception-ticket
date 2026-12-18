@@ -7,9 +7,9 @@ enum ReceiptLiveActivity {
 
         var message: String {
             switch self {
-            case .active: "ロック画面表示：有効"
-            case .disabled: "設定でライブアクティビティをオンにしてください。"
-            case .unavailable: "ロック画面に表示できませんでした。"
+            case .active: String(localized: "Shown on Lock Screen")
+            case .disabled: String(localized: "Turn on Live Activities in Settings.")
+            case .unavailable: String(localized: "Couldn’t show the number on the Lock Screen.")
             }
         }
     }

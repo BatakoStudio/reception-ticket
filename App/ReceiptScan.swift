@@ -22,10 +22,10 @@ struct ScanResult: Sendable {
         var text: String {
             switch self {
             case .ok: "OK"
-            case .missing: "未検出"
-            case .multiple: "候補が複数"
-            case .invalid: "読み取り不完全"
-            case .needsConfirmation: "確認が必要"
+            case .missing: String(localized: "Not Detected")
+            case .multiple: String(localized: "Multiple Results")
+            case .invalid: String(localized: "Incomplete Scan")
+            case .needsConfirmation: String(localized: "Needs Confirmation")
             }
         }
     }
@@ -54,9 +54,9 @@ struct ScanResult: Sendable {
 
         var title: String {
             switch self {
-            case .numberOnly: "番号だけで登録"
-            case .enterNumber: "番号を手入力"
-            case .chooseBarcode: "バーコード候補を選ぶ"
+            case .numberOnly: String(localized: "Save Number Only")
+            case .enterNumber: String(localized: "Enter Number Manually")
+            case .chooseBarcode: String(localized: "Choose a Barcode")
             }
         }
     }

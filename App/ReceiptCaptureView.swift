@@ -64,7 +64,7 @@ struct ReceiptCaptureView: View {
                             }
 
                             if checking {
-                                ProgressView("読み取りを確認中")
+                                ProgressView(String(localized: "Checking Scan…"))
                             } else if reviewing {
                                 verdict(progress.result)
                             } else if let error = error ?? camera.error {
@@ -75,11 +75,11 @@ struct ReceiptCaptureView: View {
                             } else {
                                 if canRetakeAcceptedNumber { confirmedNumberWithRetake }
                                 Text(target == .barcode && camera.liveBarcodeAvailable
-                                     ? "バーコード全体を枠に合わせると自動で読み取ります"
+                                     ? String(localized: "Line up the entire barcode inside the frame. It scans automatically.")
                                      : target.instruction)
                                     .font(.footnote).foregroundStyle(.secondary)
                                 if target == .barcode && camera.liveBarcodeAvailable {
-                                    Button("手動で撮影", action: capturePhoto)
+                                    Button(String(localized: "Take Photo Manually"), action: capturePhoto)
                                         .font(.footnote)
                                         .frame(minHeight: 44)
                                         .disabled(!camera.ready || camera.capturing)
@@ -97,14 +97,14 @@ struct ReceiptCaptureView: View {
                 .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle(target == .number ? "受付番号を撮る" : target == .barcode ? "バーコードを撮る" : "受付票を撮る")
+            .navigationTitle(target == .number ? String(localized: "Scan Queue Number") : target == .barcode ? String(localized: "Scan Barcode") : String(localized: "Scan Ticket"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
                         finish(nil, nil)
                     } label: {
-                        Label("閉じる", systemImage: "xmark").labelStyle(.iconOnly)
+                        Label(String(localized: "Close"), systemImage: "xmark").labelStyle(.iconOnly)
                     }
                 }
             }
@@ -128,13 +128,13 @@ struct ReceiptCaptureView: View {
                 } else if result.numberCheck == .multiple || result.numberCheck == .needsConfirmation {
                     numberChoices(result.candidates)
                 } else {
-                    let title = result.numberCheck == .ok ? "受付番号：\(result.candidates[0])" : "受付番号"
+                    let title = result.numberCheck == .ok ? String(localized: "Queue number: \(result.candidates[0])") : String(localized: "Queue Number")
                     indicator(title, check: result.numberCheck)
                 }
             }
-            indicator("バーコード", check: result.barcodeCheck)
+            indicator(String(localized: "Barcode"), check: result.barcodeCheck)
             if result.canUsePhotoAutomatically(barcodeOnly: barcodeOnly) {
-                Text(barcodeOnly ? "バーコードを取り込みます" : "受付票を登録します")
+                Text(barcodeOnly ? String(localized: "Adding Barcode…") : String(localized: "Saving Ticket…"))
                     .font(.footnote).foregroundStyle(.secondary)
             } else {
                 retakeButton
@@ -169,7 +169,7 @@ struct ReceiptCaptureView: View {
     }
 
     private var confirmedNumber: some View {
-        Label("受付番号：\(progress.result.candidates.first ?? "")", systemImage: "checkmark.circle.fill")
+        Label(String(localized: "Queue number: \(progress.result.candidates.first ?? "")"), systemImage: "checkmark.circle.fill")
             .font(.subheadline.weight(.semibold))
             .monospacedDigit()
             .foregroundStyle(Color.teal)
@@ -181,7 +181,7 @@ struct ReceiptCaptureView: View {
             progress.reopenNumber()
             startPreview(for: .number)
         } label: {
-            Label("番号を撮り直す", systemImage: "camera")
+            Label(String(localized: "Retake Number Photo"), systemImage: "camera")
                 .font(.footnote.weight(.medium))
                 .frame(minHeight: 44)
         }
@@ -200,9 +200,9 @@ struct ReceiptCaptureView: View {
             }
         } label: {
             HStack {
-                Text("受付番号").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                Text(String(localized: "Queue Number")).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
                 Spacer()
-                Label(candidates.count == 1 ? "番号を確認" : "候補から選ぶ", systemImage: "chevron.up.chevron.down")
+                Label(candidates.count == 1 ? String(localized: "Confirm Number") : String(localized: "Choose a Number"), systemImage: "chevron.up.chevron.down")
                     .font(.subheadline.weight(.medium))
             }
             .padding(.horizontal, 12)
@@ -227,7 +227,7 @@ struct ReceiptCaptureView: View {
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("撮影")
+        .accessibilityLabel(String(localized: "Take Photo"))
         .disabled(!available)
     }
 
@@ -260,7 +260,7 @@ struct ReceiptCaptureView: View {
         camera.capture { response in
             switch response {
             case .success(let data): inspect(data)
-            case .failure: error = "撮影できませんでした。もう一度お試しください。"
+            case .failure: error = String(localized: "Couldn’t take the photo. Try again.")
             }
         }
     }
@@ -295,7 +295,7 @@ struct ReceiptCaptureView: View {
             } catch is CancellationError {
                 return
             } catch {
-                self.error = "写真を読み取れませんでした。"
+                self.error = String(localized: "Couldn’t read the photo.")
             }
         }
     }
@@ -422,11 +422,11 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
                 DispatchQueue.main.async {
                     guard let self, self.wantsRunning, self.previewID == id else { return }
                     if granted { self.startSession() }
-                    else { self.error = "設定でカメラの使用を許可してください。" }
+                    else { self.error = String(localized: "Allow camera access in Settings.") }
                 }
             }
         default:
-            error = "設定でカメラの使用を許可してください。"
+            error = String(localized: "Allow camera access in Settings.")
         }
     }
 
@@ -442,14 +442,14 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
             let firstStart = !self.configured
             if firstStart {
                 guard let device = self.device, let input = try? AVCaptureDeviceInput(device: device) else {
-                    DispatchQueue.main.async { self.error = "カメラを起動できませんでした。" }
+                    DispatchQueue.main.async { self.error = String(localized: "Couldn’t start the camera.") }
                     return
                 }
                 self.session.beginConfiguration()
                 self.session.sessionPreset = .photo
                 guard self.session.canAddInput(input), self.session.canAddOutput(self.output) else {
                     self.session.commitConfiguration()
-                    DispatchQueue.main.async { self.error = "カメラを起動できませんでした。" }
+                    DispatchQueue.main.async { self.error = String(localized: "Couldn’t start the camera.") }
                     return
                 }
                 self.session.addInput(input)
@@ -482,7 +482,7 @@ private final class ReceiptPhotoCamera: NSObject, ObservableObject, AVCapturePho
                 guard self.wantsRunning, self.previewID == id else { return }
                 self.ready = running
                 self.liveBarcodeAvailable = running && scanning
-                if !running { self.error = "カメラを起動できませんでした。" }
+                if !running { self.error = String(localized: "Couldn’t start the camera.") }
             }
         }
     }

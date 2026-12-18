@@ -85,7 +85,7 @@ struct HomeView: View {
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle(editor ? (manualNumberEntry ? "受付番号を入力" : "受付票を確認") : "受付番号メモ")
+            .navigationTitle(editor ? (manualNumberEntry ? String(localized: "Enter Queue Number") : String(localized: "Review Ticket")) : String(localized: "Queue Ticket"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if editor {
@@ -95,7 +95,7 @@ struct HomeView: View {
                             editor = false
                             manualNumberEntry = false
                         } label: {
-                            Label("戻る", systemImage: "chevron.backward")
+                            Label(String(localized: "Back"), systemImage: "chevron.backward")
                                 .labelStyle(.iconOnly)
                         }
                     }
@@ -105,7 +105,7 @@ struct HomeView: View {
                     Button {
                         numberFocused = false
                     } label: {
-                        Label("キーボードを閉じる", systemImage: "keyboard.chevron.compact.down")
+                        Label(String(localized: "Hide Keyboard"), systemImage: "keyboard.chevron.compact.down")
                             .labelStyle(.iconOnly)
                     }
                 }
@@ -114,7 +114,7 @@ struct HomeView: View {
         }
         .task {
             do { receipt = try ReceiptStore.load() }
-            catch { alertMessage = "受付票を開けませんでした。iPhoneのロック解除後にもう一度お試しください。" }
+            catch { alertMessage = String(localized: "Couldn’t open the ticket. Unlock your iPhone and try again.") }
         }
         .task(id: activityTarget) {
             guard activityTarget != nil, let receipt else { return }
@@ -160,12 +160,12 @@ struct HomeView: View {
 #if DEBUG
         .sheet(isPresented: $showVerification) { BarcodeVerificationView() }
 #endif
-        .confirmationDialog("この受付票を削除しますか？", isPresented: $deleting, titleVisibility: .visible) {
-            Button("削除", role: .destructive) { Task { await removeReceipt() } }
+        .confirmationDialog(String(localized: "Delete this ticket?"), isPresented: $deleting, titleVisibility: .visible) {
+            Button(String(localized: "Delete"), role: .destructive) { Task { await removeReceipt() } }
         } message: {
-            Text("ロック画面の受付番号も消えます。")
+            Text(String(localized: "The queue number will also disappear from the Lock Screen."))
         }
-        .alert("受付票", isPresented: Binding(get: { alertMessage != nil }, set: { if !$0 { alertMessage = nil } })) {
+        .alert(String(localized: "Ticket"), isPresented: Binding(get: { alertMessage != nil }, set: { if !$0 { alertMessage = nil } })) {
             Button("OK", role: .cancel) { alertMessage = nil }
         } message: { Text(alertMessage ?? "") }
     }
@@ -207,14 +207,14 @@ struct HomeView: View {
     @ViewBuilder private var welcomeFooter: some View {
 #if DEBUG
         Button { showVerification = true } label: {
-            Label("開発ツール", systemImage: "wrench.and.screwdriver")
+            Label(String(localized: "Developer Tools"), systemImage: "wrench.and.screwdriver")
                 .font(.footnote)
                 .padding(.horizontal, 8)
                 .frame(minHeight: 44)
         }
         .buttonStyle(.plain)
         .foregroundStyle(.secondary)
-        .accessibilityHint("バーコード照合を開きます")
+        .accessibilityHint(String(localized: "Opens the barcode comparison tool."))
 #endif
     }
 
@@ -229,8 +229,8 @@ struct HomeView: View {
                             .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 13))
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("カメラで読み取る").font(.headline)
-                            Text("受付番号と会計バーコードを読み取る")
+                            Text(String(localized: "Scan with Camera")).font(.headline)
+                            Text(String(localized: "Read your queue number and payment barcode"))
                                 .font(.footnote)
                                 .foregroundStyle(.white.opacity(0.88))
                         }
@@ -250,12 +250,12 @@ struct HomeView: View {
                 .buttonStyle(.plain)
             }
             Button(action: beginManualNumberEntry) {
-                welcomeRow("受付番号を手入力", icon: "keyboard")
+                welcomeRow(String(localized: "Enter Queue Number Manually"), icon: "keyboard")
             }
             .buttonStyle(.plain)
             .background(.background, in: RoundedRectangle(cornerRadius: 18))
 
-            Label("読み取った内容はこの端末内だけに保存します。", systemImage: "lock.shield")
+            Label(String(localized: "Scanned data stays on this device."), systemImage: "lock.shield")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 4)
@@ -302,7 +302,7 @@ struct HomeView: View {
         VStack(spacing: 6) {
             if savedReceipt {
                 HStack(spacing: 0) {
-                    Text("受付番号")
+                    Text(String(localized: "Queue Number"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
@@ -318,18 +318,18 @@ struct HomeView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("受付番号を編集")
+                        .accessibilityLabel(String(localized: "Edit Queue Number"))
                         .offset(x: 44)
                     }
                 }
             } else if manualNumberEntry {
-                Text("受付番号")
+                Text(String(localized: "Queue Number"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             } else {
                 Button { numberFocused = true } label: {
-                    Label("受付番号を編集", systemImage: "pencil")
+                    Label(String(localized: "Edit Queue Number"), systemImage: "pencil")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.tint)
                         .padding(.horizontal, 8)
@@ -348,7 +348,7 @@ struct HomeView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.25)
                         .frame(height: numberRowHeight)
-                        .accessibilityLabel("受付番号、\(number)")
+                        .accessibilityLabel(String(localized: "Queue number, \(number)"))
                         .accessibilityAddTraits(.isHeader)
                 }
             }
@@ -356,13 +356,13 @@ struct HomeView: View {
 
             if savedReceipt && editing {
                 HStack(spacing: 14) {
-                    Button("キャンセル", action: cancelNumberEdit)
+                    Button(String(localized: "Cancel"), action: cancelNumberEdit)
                         .buttonStyle(.plain)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 8)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
-                    Button("保存", action: saveNumberEdit)
+                    Button(String(localized: "Save"), action: saveNumberEdit)
                         .buttonStyle(.borderedProminent)
                         .buttonBorderShape(.capsule)
                         .frame(minHeight: 44)
@@ -370,7 +370,7 @@ struct HomeView: View {
                 }
                 .font(.subheadline.weight(.semibold))
             } else {
-                Label(activityStatus?.message ?? "ロック画面表示：有効",
+                Label(activityStatus?.message ?? String(localized: "Shown on Lock Screen"),
                       systemImage: activityStatus == nil || activityStatus == .active ? "lock" : "exclamationmark.circle")
                     .font(.footnote)
                     .foregroundStyle(activityStatus == .unavailable || activityStatus == .disabled ? Color.primary : Color.secondary)
@@ -388,7 +388,7 @@ struct HomeView: View {
     }
 
     private func numberField(_ text: Binding<String>, autofocus: Bool) -> some View {
-        TextField("受付番号", text: text, prompt: Text("—"))
+        TextField(String(localized: "Queue Number"), text: text, prompt: Text("—"))
             .font(receiptNumberFont)
             .monospacedDigit()
             .multilineTextAlignment(.center)
@@ -409,7 +409,7 @@ struct HomeView: View {
                     field.selectedTextRange = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument)
                 }
             }
-            .accessibilityLabel("受付番号")
+            .accessibilityLabel(String(localized: "Queue Number"))
             .overlay {
                 RoundedRectangle(cornerRadius: 14)
                     .strokeBorder(Color.accentColor.opacity(numberFocused ? 1 : 0.30),
@@ -420,13 +420,13 @@ struct HomeView: View {
 
     private func paymentButton(_ receipt: Receipt) -> some View {
         let hasCode = receipt.paymentBarcode != nil
-        let status = receipt.needsBarcodeRescan ? "要読み直し" : "未登録"
+        let status = receipt.needsBarcodeRescan ? String(localized: "Rescan Required") : String(localized: "Not Added")
         return VStack(spacing: 5) {
             Button {
                 if hasCode { display = true }
                 else { startPaymentScan() }
             } label: {
-                Label("会計バーコード", systemImage: "barcode")
+                Label(String(localized: "Payment Barcode"), systemImage: "barcode")
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 22)
                     .frame(minHeight: 48)
@@ -436,7 +436,7 @@ struct HomeView: View {
             }
             .buttonStyle(.plain)
             .accessibilityValue(hasCode ? "" : status)
-            .accessibilityHint(hasCode ? "会計機にかざすバーコードを表示します" : "紙の受付票から会計バーコードを読み取ります")
+            .accessibilityHint(hasCode ? String(localized: "Shows the barcode for the payment machine.") : String(localized: "Scans the payment barcode on your paper ticket."))
 
             // Reserve the same space so the button doesn't move after scanning.
             Text(status)
@@ -462,7 +462,7 @@ struct HomeView: View {
 
     private func startPaymentScan() {
         guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
-            alertMessage = "この端末ではカメラを使用できません。"
+            alertMessage = String(localized: "The camera is unavailable on this device.")
             return
         }
         captureRoute = .barcode
@@ -489,12 +489,12 @@ struct HomeView: View {
             self.receipt = updated
             cancelNumberEdit()
         } catch {
-            alertMessage = "受付番号を保存できませんでした。"
+            alertMessage = String(localized: "Couldn’t save the queue number.")
         }
     }
 
     private var deleteReceiptFooter: some View {
-        Button("受付票を削除") { deleting = true }
+        Button(String(localized: "Delete Ticket")) { deleting = true }
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .frame(minHeight: 44)
@@ -512,7 +512,7 @@ struct HomeView: View {
                 numberFocused = false
                 saveReceipt()
             } label: {
-                Text(manualNumberEntry ? "受付番号を登録" : draft.barcode == nil ? "番号だけ登録" : "受付票を登録")
+                Text(manualNumberEntry ? String(localized: "Save Queue Number") : draft.barcode == nil ? String(localized: "Save Number Without Barcode") : String(localized: "Save Ticket"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -538,7 +538,7 @@ struct HomeView: View {
             }
         } label: {
             HStack(spacing: 5) {
-                Text("番号候補")
+                Text(String(localized: "Number Suggestions"))
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2.weight(.semibold))
                     .accessibilityHidden(true)
@@ -570,17 +570,17 @@ struct HomeView: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .accessibilityLabel("バーコード \((draft.codes.firstIndex { $0.id == code.id } ?? 0) + 1)")
+                .accessibilityLabel(String(localized: "Barcode \((draft.codes.firstIndex { $0.id == code.id } ?? 0) + 1)"))
                 .accessibilityAddTraits(draft.barcode == code.image ? .isSelected : [])
             }
-            .navigationTitle("会計バーコードの候補")
+            .navigationTitle(String(localized: "Payment Barcode Options"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
                         choosingBarcode = false
                     } label: {
-                        Label("閉じる", systemImage: "xmark").labelStyle(.iconOnly)
+                        Label(String(localized: "Close"), systemImage: "xmark").labelStyle(.iconOnly)
                     }
                 }
             }
@@ -604,8 +604,8 @@ struct HomeView: View {
                 choosingBarcode = true
             default:
                 alertMessage = receipt.paymentBarcode == nil
-                    ? "バーコードを読み取れませんでした。"
-                    : "バーコードを読み取れなかったため、元のコードを残しました。"
+                    ? String(localized: "Couldn’t read the barcode.")
+                    : String(localized: "Couldn’t read the barcode. The original was kept.")
             }
             return
         }
@@ -630,7 +630,7 @@ struct HomeView: View {
             try ReceiptStore.save(updated)
             self.receipt = updated
         } catch {
-            alertMessage = "会計バーコードを保存できませんでした。"
+            alertMessage = String(localized: "Couldn’t save the payment barcode.")
         }
     }
 
@@ -656,7 +656,7 @@ struct HomeView: View {
             draft.barcode = nil
         } catch {
             editor = true
-            alertMessage = "受付票を保存できませんでした。"
+            alertMessage = String(localized: "Couldn’t save the ticket.")
         }
     }
 
@@ -670,7 +670,7 @@ struct HomeView: View {
             draft = ReceiptDraft()
             activityStatus = nil
             await ReceiptLiveActivity.endAll()
-        } catch { self.alertMessage = "受付票を削除できませんでした。" }
+        } catch { self.alertMessage = String(localized: "Couldn’t delete the ticket.") }
     }
 
 
@@ -711,7 +711,7 @@ private struct PaymentCodeView: View {
         GeometryReader { geometry in
             VStack(spacing: 14) {
                 if checking {
-                    ProgressView("バーコードを確認中")
+                    ProgressView(String(localized: "Checking Barcode…"))
                 } else if let image {
                     let limitWidth = min(geometry.size.width - 12, 720)
                     let limitHeight = max(1, geometry.size.height - 64)
@@ -720,13 +720,13 @@ private struct PaymentCodeView: View {
                         .resizable()
                         .interpolation(.none)
                         .frame(width: image.size.width * scale, height: image.size.height * scale)
-                        .accessibilityLabel("会計用バーコード")
-                    Text("読み取り口にかざしてください")
+                        .accessibilityLabel(String(localized: "Barcode for Payment"))
+                    Text(String(localized: "Hold the barcode up to the scanner."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
-                    Text("バーコードを表示できませんでした。")
-                    Text("紙の受付票をお使いください。")
+                    Text(String(localized: "Couldn’t show the barcode."))
+                    Text(String(localized: "Use your paper ticket instead."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -762,7 +762,7 @@ private struct PaymentCodeView: View {
 
     private var retakeControl: some View {
         Button(action: retake) {
-            Text("バーコードを読み直す")
+            Text(String(localized: "Scan Barcode Again"))
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
         }
@@ -790,13 +790,14 @@ private struct PaymentCodeView: View {
 
 #if DEBUG
 private struct BarcodeVerificationView: View {
-    private enum Slot: String, Identifiable {
-        case paper = "紙の受付票", phone = "iPhoneの会計画面"
+    private enum Slot: Identifiable {
+        case paper, phone
+        var title: String { self == .paper ? String(localized: "Paper Ticket") : String(localized: "iPhone Payment Screen") }
         var id: Self { self }
         var step: String { self == .paper ? "01" : "02" }
         var icon: String { self == .paper ? "doc.text.viewfinder" : "iphone" }
         var detail: String {
-            self == .paper ? "紙に印刷されたバーコード" : "アプリで表示した会計バーコード"
+            self == .paper ? String(localized: "Barcode printed on the ticket") : String(localized: "Payment barcode shown in the app")
         }
     }
     @Environment(\.dismiss) private var dismiss
@@ -815,7 +816,7 @@ private struct BarcodeVerificationView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     overview
                     if loading {
-                        ProgressView("バーコードを確認中")
+                        ProgressView(String(localized: "Checking Barcode…"))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(16)
                             .background(.background, in: RoundedRectangle(cornerRadius: 18))
@@ -835,7 +836,7 @@ private struct BarcodeVerificationView: View {
                         }
                     }
                     .disabled(loading)
-                    Label("読み取った値には患者IDが含まれる場合があります。アプリは値や画像を保存・送信しません。", systemImage: "lock.shield")
+                    Label(String(localized: "Scanned values may contain patient IDs. This tool does not save or send values or images."), systemImage: "lock.shield")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)
@@ -845,14 +846,14 @@ private struct BarcodeVerificationView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("バーコード照合")
+            .navigationTitle(String(localized: "Barcode Comparison"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
                         clear(); dismiss()
                     } label: {
-                        Label("閉じる", systemImage: "xmark").labelStyle(.iconOnly)
+                        Label(String(localized: "Close"), systemImage: "xmark").labelStyle(.iconOnly)
                     }
                 }
             }
@@ -868,7 +869,7 @@ private struct BarcodeVerificationView: View {
         }
         .onChange(of: paperPhoto) { _, item in fromPhoto(item, for: .paper) }
         .onChange(of: phonePhoto) { _, item in fromPhoto(item, for: .phone) }
-        .alert("読み取りできませんでした", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
+        .alert(String(localized: "Scan Failed"), isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
             Button("OK", role: .cancel) { errorText = nil }
         } message: { Text(errorText ?? "") }
     }
@@ -884,16 +885,16 @@ private struct BarcodeVerificationView: View {
                     .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 13))
                     .accessibilityHidden(true)
                 Spacer()
-                Text("開発用")
+                Text(String(localized: "For Development"))
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 11)
                     .padding(.vertical, 5)
                     .background(.white.opacity(0.14), in: Capsule())
             }
-            Text("紙と画面を照合")
+            Text(String(localized: "Compare Paper and Screen"))
                 .font(.title.bold())
                 .accessibilityAddTraits(.isHeader)
-            Text("紙の受付票とiPhoneの会計画面を別々に読み取ります。1枚にはバーコードを1つだけ入れてください。")
+            Text(String(localized: "Scan the paper ticket and the iPhone payment screen separately. Include just one barcode per image."))
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.86))
                 .fixedSize(horizontal: false, vertical: true)
@@ -905,7 +906,7 @@ private struct BarcodeVerificationView: View {
                 }
             }
             .accessibilityHidden(true)
-            Text("\(completedCount) / 2 読み取り済み")
+            Text(String(localized: "\(completedCount) of 2 scanned"))
                 .font(.caption.weight(.semibold).monospacedDigit())
         }
         .foregroundStyle(.white)
@@ -936,14 +937,14 @@ private struct BarcodeVerificationView: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(slot.rawValue).font(.headline).accessibilityAddTraits(.isHeader)
+                Text(slot.title).font(.headline).accessibilityAddTraits(.isHeader)
                 Text(slot.detail).font(.footnote).foregroundStyle(.secondary)
             }
             HStack(spacing: 6) {
                 Image(systemName: reading == nil ? "circle.dotted" : "checkmark.circle.fill")
                     .foregroundStyle(reading == nil ? Color.secondary : Color.teal)
                     .accessibilityHidden(true)
-                Text(reading.map { "読取済み · " + $0.format.replacingOccurrences(of: "VNBarcodeSymbology", with: "") } ?? "未読み取り")
+                Text(reading.map { String(localized: "Scanned · \($0.format.replacingOccurrences(of: "VNBarcodeSymbology", with: ""))") } ?? String(localized: "Not Scanned"))
                     .foregroundStyle(.secondary)
             }
             .font(.footnote.weight(.medium))
@@ -953,14 +954,14 @@ private struct BarcodeVerificationView: View {
             VStack(spacing: 8) {
                 if UIImagePickerController.isSourceTypeAvailable(.camera) {
                     Button { camera = slot } label: {
-                        Label(reading == nil ? "撮影する" : "撮り直す", systemImage: "camera")
+                        Label(reading == nil ? String(localized: "Capture Image") : String(localized: "Retake Image"), systemImage: "camera")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                 }
                 PhotosPicker(selection: photo, matching: .images) {
-                    Label("写真から読み取る", systemImage: "photo")
+                    Label(String(localized: "Scan from Photo"), systemImage: "photo")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -979,11 +980,11 @@ private struct BarcodeVerificationView: View {
     private func decodedValues(_ reading: DebugBarcodeReading) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if phase != .active {
-                Text("読み取った値は非表示です")
+                Text(String(localized: "Scanned values are hidden"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else if reading.displayedValues.isEmpty {
-                Text("表示できる値がありません")
+                Text(String(localized: "No values to display"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {
@@ -1009,7 +1010,7 @@ private struct BarcodeVerificationView: View {
     private func resultCard(_ result: DebugBarcodeReading.Verdict) -> some View {
         let outcome = presentation(result)
         return VStack(alignment: .leading, spacing: 10) {
-            Text("照合結果").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(String(localized: "Comparison Result")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             HStack(spacing: 9) {
                 Image(systemName: outcome.icon)
                     .foregroundStyle(outcome.color)
@@ -1019,7 +1020,7 @@ private struct BarcodeVerificationView: View {
             .font(.title2.bold())
             Text(outcome.help).font(.subheadline)
             Divider()
-            Label("会計機がiPhone画面から読み取れるかは、別途確認が必要です。", systemImage: "info.circle")
+            Label(String(localized: "Check separately whether the payment machine can scan the iPhone screen."), systemImage: "info.circle")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -1039,7 +1040,7 @@ private struct BarcodeVerificationView: View {
             defer { if slot == .paper { paperPhoto = nil } else { phonePhoto = nil } }
             guard let data = try? await item.loadTransferable(type: Data.self) else {
                 set(nil, for: slot)
-                errorText = "写真を開けませんでした。"
+                errorText = String(localized: "Couldn’t open the photo.")
                 loading = false
                 return
             }
@@ -1054,9 +1055,9 @@ private struct BarcodeVerificationView: View {
             let result = try await Task.detached(priority: .userInitiated) { try DebugBarcodeReading.read(data) }.value
             set(result, for: slot)
         } catch DebugBarcodeReading.Failure.multiple {
-            errorText = "バーコードが複数見つかりました。比較したいもの１つだけを撮ってください。"
+            errorText = String(localized: "Multiple barcodes found. Capture only the one you want to compare.")
         } catch {
-            errorText = "バーコード全体と左右の余白が入るように、もう一度撮ってください。"
+            errorText = String(localized: "Retake the photo, including the full barcode and its side margins.")
         }
     }
     private func set(_ value: DebugBarcodeReading?, for slot: Slot) {
@@ -1070,11 +1071,11 @@ private struct BarcodeVerificationView: View {
     }
     private func presentation(_ result: DebugBarcodeReading.Verdict) -> (title: String, icon: String, color: Color, help: String) {
         switch result {
-        case .identical: return ("一致", "checkmark.circle.fill", .green, "規格と中身のバイト列が一致しました。")
-        case .textOnly: return ("文字列のみ一致", "exclamationmark.circle", .orange, "バイト列は取得できず、完全一致は確認できません。")
-        case .differentFormat: return ("規格が不一致", "xmark.circle.fill", .red, "２つのコードは同じ規格・形式ではありません。")
-        case .differentPayload: return ("内容が不一致", "xmark.circle.fill", .red, "２つのコードの中身が異なります。会計には紙の受付票を使ってください。")
-        case .insufficient: return ("判定できません", "questionmark.circle", .orange, "比較に必要なデータを取得できませんでした。")
+        case .identical: return (String(localized: "Match"), "checkmark.circle.fill", .green, String(localized: "The format and encoded bytes match."))
+        case .textOnly: return (String(localized: "Text Match Only"), "exclamationmark.circle", .orange, String(localized: "Encoded bytes were unavailable, so a full match could not be verified."))
+        case .differentFormat: return (String(localized: "Different Formats"), "xmark.circle.fill", .red, String(localized: "The barcodes use different formats."))
+        case .differentPayload: return (String(localized: "Different Contents"), "xmark.circle.fill", .red, String(localized: "The barcodes encode different values. Use the paper ticket for payment."))
+        case .insufficient: return (String(localized: "Unable to Compare"), "questionmark.circle", .orange, String(localized: "The data needed to compare the barcodes was unavailable."))
         }
     }
 }

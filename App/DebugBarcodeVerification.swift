@@ -24,8 +24,8 @@ struct DebugBarcodeReading: Sendable {
 
     var displayedValues: [DisplayValue] {
         [
-            Self.displayValue(text: text, bytes: bytes, label: "読み取った値"),
-            Self.displayValue(text: supplementalText, bytes: supplemental, label: "付加データ")
+            Self.displayValue(text: text, bytes: bytes, label: String(localized: "Scanned Value")),
+            Self.displayValue(text: supplementalText, bytes: supplemental, label: String(localized: "Supplemental Data"))
         ].compactMap { $0 }
     }
 
@@ -39,7 +39,7 @@ struct DebugBarcodeReading: Sendable {
             return DisplayValue(label: label, value: visible)
         }
         guard let bytes, !bytes.isEmpty else { return nil }
-        return DisplayValue(label: label + "（16進数）",
+        return DisplayValue(label: String(localized: "\(label) (hex)"),
                             value: bytes.map { String(format: "%02X", $0) }.joined(separator: " "))
     }
 
