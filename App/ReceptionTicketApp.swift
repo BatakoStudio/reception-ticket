@@ -111,9 +111,17 @@ struct HomeView: View {
             }
             .disabled(busy)
         }
-        .task {
-            do { receipt = try ReceiptStore.load() }
-            catch { alertMessage = String(localized: "Couldn’t open the ticket. Unlock your iPhone and try again.") }
+        .task { refreshStoredReceipt() }
+        .task(id: activeDeadline) {
+            guard let deadline = activeDeadline else { return }
+            do {
+                try await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
+            } catch { return }
+            guard !Task.isCancelled else { return }
+            refreshStoredReceipt()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            if phase == .active { refreshStoredReceipt() }
         }
         .task(id: activityTarget) {
             guard activityTarget != nil, let receipt else { return }
@@ -123,15 +131,17 @@ struct HomeView: View {
         }
         .onOpenURL { url in
             guard url.scheme == "receptionticket", url.host == "receipt",
-                  let current = (try? ReceiptStore.load()), url.lastPathComponent == current.id.uuidString else { return }
+                  let current = refreshStoredReceipt(), url.lastPathComponent == current.id.uuidString else { return }
             cancelNumberEdit()
             receipt = current
             editor = false
             manualNumberEntry = false
             display = current.paymentBarcode != nil
         }
-        .onChange(of: phase) { _, value in
-            if value == .background {
+        .onChange(of: phase, initial: true) { _, value in
+            if value == .active {
+                refreshStoredReceipt()
+            } else if value == .background {
                 paymentRetakeRequested = false
                 display = false
                 activityStatus = nil
@@ -172,8 +182,48 @@ struct HomeView: View {
     }
 
     private var activityTarget: ActivityTarget? {
-        guard phase == .active, !editor, !display, let receipt else { return nil }
+        guard phase == .active, !editor, !display, let receipt, !receipt.isExpired() else { return nil }
         return ActivityTarget(id: receipt.id, number: receipt.number)
+    }
+
+    private var activeDeadline: Date? { phase == .active ? receipt?.expiresAt : nil }
+
+    @discardableResult
+    private func refreshStoredReceipt() -> Receipt? {
+        do {
+            guard let stored = try ReceiptStore.load() else { return nil }
+            if stored.isExpired() {
+                if receipt?.id == stored.id {
+                    receipt = nil
+                    cancelNumberEdit()
+                    display = false
+                    paymentRetakeRequested = false
+                    captureRoute = nil
+                    deleting = false
+                    activityStatus = nil
+                }
+                Task { await ReceiptLiveActivity.end(receiptID: stored.id) }
+                do { try ReceiptStore.clear() }
+                catch { alertMessage = String(localized: "Couldn’t delete the ticket.") }
+                return nil
+            }
+            // Existing installs did not record a creation date. Start their
+            // first known expiry at the next midnight rather than guessing.
+            let current = stored.assigningDeadlineIfNeeded()
+            if current.expiresAt != stored.expiresAt { try ReceiptStore.save(current) }
+            receipt = current
+            return current
+        } catch {
+            if receipt?.isExpired() == true {
+                receipt = nil
+                display = false
+                paymentRetakeRequested = false
+                captureRoute = nil
+                cancelNumberEdit()
+            }
+            alertMessage = String(localized: "Couldn’t open the ticket. Unlock your iPhone and try again.")
+            return nil
+        }
     }
 
     private func centeredBody<Content: View>(pageCenterY: CGFloat, @ViewBuilder _ content: () -> Content) -> some View {
@@ -419,7 +469,8 @@ struct HomeView: View {
         let status = receipt.needsBarcodeRescan ? String(localized: "Rescan Required") : String(localized: "Not Added")
         return VStack(spacing: 5) {
             Button {
-                if hasCode { display = true }
+                guard let current = refreshStoredReceipt(), current.id == receipt.id else { return }
+                if current.paymentBarcode != nil { display = true }
                 else { startPaymentScan() }
             } label: {
                 Label(String(localized: "Payment Barcode"), systemImage: "barcode")
@@ -457,6 +508,7 @@ struct HomeView: View {
     }
 
     private func startPaymentScan() {
+        guard refreshStoredReceipt() != nil else { return }
         guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
             alertMessage = String(localized: "The camera is unavailable on this device.")
             return
@@ -477,7 +529,7 @@ struct HomeView: View {
     }
 
     private func saveNumberEdit() {
-        guard let receipt, let number = ReceiptDraft(number: inlineNumber).validNumber else { return }
+        guard let receipt = refreshStoredReceipt(), let number = ReceiptDraft(number: inlineNumber).validNumber else { return }
         guard number != receipt.number else { cancelNumberEdit(); return }
         do {
             let updated = receipt.withNumber(number)
@@ -552,7 +604,8 @@ struct HomeView: View {
     }
 
     private func applyScan(_ result: ScanResult, barcodeOnly: Bool, action: ScanResult.ReviewAction? = nil) {
-        if barcodeOnly, let receipt, !editor {
+        if barcodeOnly {
+            guard !editor, let receipt = refreshStoredReceipt() else { return }
             if let code = result.confirmedBarcode {
                 saveBarcode(code.image, to: receipt)
             } else {
@@ -562,15 +615,11 @@ struct HomeView: View {
             }
             return
         }
-        if barcodeOnly {
-            draft.applyBarcodeScan(result)
-        } else {
-            manualNumberEntry = false
-            draft = ReceiptDraft()
-            draft.apply(result)
-        }
+        manualNumberEntry = false
+        draft = ReceiptDraft()
+        draft.apply(result)
 
-        if !barcodeOnly, receipt == nil, result.canAutoRegister || action == .numberOnly {
+        if receipt == nil, result.canAutoRegister || action == .numberOnly {
             saveReceipt()
         } else {
             editor = true
@@ -579,7 +628,7 @@ struct HomeView: View {
 
     private func saveBarcode(_ code: Data, to receipt: Receipt) {
         do {
-            let updated = Receipt(id: receipt.id, number: receipt.number, barcodePNG: code)
+            let updated = receipt.withBarcode(code)
             try ReceiptStore.save(updated)
             self.receipt = updated
         } catch {

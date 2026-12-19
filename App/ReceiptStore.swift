@@ -1,4 +1,3 @@
-import ActivityKit
 import Foundation
 
 struct Receipt: Codable {
@@ -6,12 +5,33 @@ struct Receipt: Codable {
     private(set) var number: String
     let barcodePNG: Data?
     let barcodeVersion: Int?
+    private(set) var expiresAt: Date?
 
-    init(id: UUID, number: String, barcodePNG: Data?) {
+    init(id: UUID, number: String, barcodePNG: Data?, expiresAt: Date? = Receipt.deadline(after: Date())) {
         self.id = id
         self.number = number
         self.barcodePNG = barcodePNG
         barcodeVersion = barcodePNG == nil ? nil : 2
+        self.expiresAt = expiresAt
+    }
+
+    static func deadline(after date: Date, calendar: Calendar = .current) -> Date? {
+        calendar.dateInterval(of: .day, for: date)?.end
+    }
+
+    func isExpired(at date: Date = Date()) -> Bool {
+        expiresAt.map { date >= $0 } ?? false
+    }
+
+    func assigningDeadlineIfNeeded(at date: Date = Date(), calendar: Calendar = .current) -> Self {
+        guard expiresAt == nil else { return self }
+        var copy = self
+        copy.expiresAt = Self.deadline(after: date, calendar: calendar)
+        return copy
+    }
+
+    func withBarcode(_ code: Data) -> Self {
+        Self(id: id, number: number, barcodePNG: code, expiresAt: expiresAt)
     }
 
     func withNumber(_ number: String) -> Self {

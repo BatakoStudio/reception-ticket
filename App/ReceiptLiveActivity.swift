@@ -1,4 +1,5 @@
 import ActivityKit
+import Foundation
 
 @MainActor
 enum ReceiptLiveActivity {
@@ -17,23 +18,28 @@ enum ReceiptLiveActivity {
     private static var generation = 0
 
     static func ensureVisible(_ receipt: Receipt) async -> Status {
+        guard !receipt.isExpired() else { return .unavailable }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return .disabled }
         let revision = generation
         let activities = Activity<ReceiptActivity>.activities
         let current = activities.first {
-            $0.attributes.receiptID == receipt.id && $0.activityState == .active
+            $0.attributes.receiptID == receipt.id &&
+                ($0.activityState == .active || $0.activityState == .stale)
         }
-        let content = ActivityContent(state: ReceiptActivity.ContentState(number: receipt.number), staleDate: nil)
+        let content = ActivityContent(state: ReceiptActivity.ContentState(number: receipt.number),
+                                      staleDate: receipt.expiresAt)
 
         for activity in activities where activity.id != current?.id {
             guard !Task.isCancelled, generation == revision else { return .unavailable }
             await activity.end(nil, dismissalPolicy: .immediate)
         }
 
-        guard !Task.isCancelled, generation == revision else { return .unavailable }
-        if let current, current.activityState == .active {
-            if current.content.state.number != receipt.number { await current.update(content) }
-            guard !Task.isCancelled, generation == revision else { return .unavailable }
+        guard !Task.isCancelled, generation == revision, !receipt.isExpired() else { return .unavailable }
+        if let current, current.activityState == .active || current.activityState == .stale {
+            if current.content.state.number != receipt.number || current.content.staleDate != receipt.expiresAt {
+                await current.update(content)
+            }
+            guard !Task.isCancelled, generation == revision, !receipt.isExpired() else { return .unavailable }
             if current.activityState == .active { return .active }
         }
 
@@ -42,6 +48,12 @@ enum ReceiptLiveActivity {
             return .active
         } catch {
             return ActivityAuthorizationInfo().areActivitiesEnabled ? .unavailable : .disabled
+        }
+    }
+
+    static func end(receiptID: UUID) async {
+        for activity in Activity<ReceiptActivity>.activities where activity.attributes.receiptID == receiptID {
+            await activity.end(nil, dismissalPolicy: .immediate)
         }
     }
 

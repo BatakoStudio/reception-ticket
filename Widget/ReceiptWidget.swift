@@ -24,7 +24,9 @@ private struct ReceiptWatchWidget: Widget {
 struct ReceiptWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ReceiptActivity.self) { context in
-            if #available(iOS 18.0, *) {
+            if context.isStale {
+                Text("Queue Ticket")
+            } else if #available(iOS 18.0, *) {
                 ReceiptActivityContent(number: context.state.number, receiptID: context.attributes.receiptID)
             } else {
                 ReceiptLockScreenView(number: context.state.number, receiptID: context.attributes.receiptID)
@@ -32,11 +34,13 @@ struct ReceiptWidget: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { Text("Queue Number") }
-                DynamicIslandExpandedRegion(.trailing) { Text(context.state.number).monospacedDigit() }
+                DynamicIslandExpandedRegion(.trailing) {
+                    if !context.isStale { Text(context.state.number).monospacedDigit() }
+                }
             } compactLeading: {
                 Image(systemName: "ticket")
             } compactTrailing: {
-                Text(context.state.number).monospacedDigit().lineLimit(1)
+                if !context.isStale { Text(context.state.number).monospacedDigit().lineLimit(1) }
             } minimal: {
                 Image(systemName: "ticket")
             }
